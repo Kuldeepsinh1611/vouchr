@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  /* Brand */
+  --color-yellow: #f4c430;
+  --color-yellow-light: #fff4bf;
+  --color-yellow-dark: #d9a900;
+
+  /* Backgrounds */
+  --color-cream: #fffcf2;
+  --color-white: #ffffff;
+
+  /* Text */
+  --color-ink: #111111;
+  --color-dark: #1f1f1f;
+  --color-muted: #6b7280;
+  --color-subtle: #9ca3af;
+
+  /* UI */
+  --color-border: #e7e5e0;
+  --color-border-dark: #d6d3cd;
+
+  /* Status */
+  --color-success: #15803d;
+  --color-danger: #dc2626;
+  --color-warning: #d97706;
+}
+
 body {
   margin: 0;
+  background: #fffcf2;
+  color: #111111;
 }

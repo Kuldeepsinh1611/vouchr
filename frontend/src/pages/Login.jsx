@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, CheckCircle2, LockKeyhole } from "lucide-react";
 import { loginUser } from "../services/api";
 
 function Login() {
@@ -6,6 +8,8 @@ function Login() {
         email: "",
         password: "",
     });
+
+    const navigate = useNavigate();
 
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
@@ -31,12 +35,21 @@ function Login() {
 
             const response = await loginUser(formData);
 
-            // We'll store the token properly in the next step.
+            localStorage.setItem(
+                "access_token",
+                response?.data?.access_token
+            );
 
-            localStorage.setItem("access_token", response.data.access_token);
-            localStorage.setItem("user", JSON.stringify(response.data.user));
+            localStorage.setItem(
+                "user",
+                JSON.stringify(response?.data?.user)
+            );
 
             setSuccessMessage(response.message);
+
+            if (response.success) {
+                navigate("/");
+            }
         } catch (error) {
             setErrorMessage(error.message);
         } finally {
@@ -45,40 +58,162 @@ function Login() {
     };
 
     return (
-        <div>
-            <h1>Login to Vouchr</h1>
+        <div className="min-h-screen bg-cream px-4 py-6 sm:px-6 lg:px-8">
+            <div className="mx-auto grid min-h-[calc(100vh-3rem)] max-w-6xl overflow-hidden rounded-3xl border border-border bg-white shadow-[0_20px_60px_rgba(17,17,17,0.08)] lg:grid-cols-2">
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Email</label>
-                    <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="Enter your email"
-                    />
+                {/* Brand Panel */}
+                <div className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between">
+                    <div className="relative z-10">
+                        <div className="mb-12 flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow text-ink">
+                                <span className="text-lg font-black">V</span>
+                            </div>
+
+                            <span className="text-2xl font-bold tracking-tight">
+                                Vouchr
+                            </span>
+                        </div>
+
+                        <div className="max-w-md">
+                            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-yellow">
+                                Simple. Professional. Yours.
+                            </p>
+
+                            <h1 className="text-5xl font-bold leading-[1.08] tracking-tight">
+                                Your business,
+                                <br />
+                                beautifully
+                                <br />
+                                organized.
+                            </h1>
+
+                            <p className="mt-6 max-w-sm text-base leading-7 text-white/60">
+                                Create invoices, manage customers and keep
+                                your business finances organized from one
+                                simple workspace.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="relative z-10">
+                        <div className="flex items-center gap-3 text-sm text-white/60">
+                            <CheckCircle2 className="h-5 w-5 text-yellow" />
+                            <span>Everything you need to invoice with confidence.</span>
+                        </div>
+                    </div>
+
+                    {/* Decorative shapes */}
+                    <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[40px] border-yellow/10" />
+                    <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-yellow/5" />
                 </div>
 
-                <div>
-                    <label>Password</label>
-                    <input
-                        type="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        placeholder="Enter your password"
-                    />
+                {/* Form Section */}
+                <div className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
+                    <div className="w-full max-w-md">
+
+                        {/* Mobile Logo */}
+                        <div className="mb-10 flex items-center gap-3 lg:hidden">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-yellow">
+                                <span className="text-lg font-black">V</span>
+                            </div>
+
+                            <span className="text-2xl font-bold tracking-tight text-ink">
+                                Vouchr
+                            </span>
+                        </div>
+
+                        <div className="mb-8">
+                            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-light text-ink">
+                                <LockKeyhole className="h-5 w-5" />
+                            </div>
+
+                            <h2 className="text-3xl font-bold tracking-tight text-ink">
+                                Welcome back
+                            </h2>
+
+                            <p className="mt-2 text-sm leading-6 text-muted">
+                                Sign in to continue managing your business.
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <div>
+                                <label
+                                    htmlFor="email"
+                                    className="mb-2 block text-sm font-semibold text-ink"
+                                >
+                                    Email address
+                                </label>
+
+                                <input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    placeholder="you@example.com"
+                                    className="w-full rounded-xl border border-border bg-cream px-4 py-3.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light"
+                                />
+                            </div>
+
+                            <div>
+                                <div className="mb-2 flex items-center justify-between">
+                                    <label
+                                        htmlFor="password"
+                                        className="block text-sm font-semibold text-ink"
+                                    >
+                                        Password
+                                    </label>
+                                </div>
+
+                                <input
+                                    id="password"
+                                    type="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    placeholder="Enter your password"
+                                    className="w-full rounded-xl border border-border bg-cream px-4 py-3.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light"
+                                />
+                            </div>
+
+                            {errorMessage && (
+                                <div className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
+                                    {errorMessage}
+                                </div>
+                            )}
+
+                            {successMessage && (
+                                <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm text-success">
+                                    {successMessage}
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {loading ? "Logging in..." : "Login"}
+
+                                {!loading && (
+                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                                )}
+                            </button>
+                        </form>
+
+                        <p className="mt-8 text-center text-sm text-muted">
+                            Don't have an account?{" "}
+                            <Link
+                                to="/register"
+                                className="font-semibold text-ink underline decoration-yellow decoration-2 underline-offset-4 transition hover:text-yellow-dark"
+                            >
+                                Create one
+                            </Link>
+                        </p>
+                    </div>
                 </div>
-
-                <button type="submit" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
-            </form>
-
-            {successMessage && <p>{successMessage}</p>}
-
-            {errorMessage && <p>{errorMessage}</p>}
+            </div>
         </div>
     );
 }

@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { LayoutDashboard, FileText, Users, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, FileText, Users, Settings, LogOut, Box } from "lucide-react";
 import { getCurrentUser, logout } from "../utils/auth";
 
 function DashboardLayout() {
@@ -20,6 +20,11 @@ function DashboardLayout() {
             label: "Invoices",
             path: "/invoices",
             icon: FileText,
+        },
+        {
+            label: "Products",
+            path: "/products",
+            icon: Box,
         },
         {
             label: "Customers",
