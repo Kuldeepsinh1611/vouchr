@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
     ArrowLeft,
+    FileText,
     Plus,
     Trash2,
 } from "lucide-react";
@@ -13,6 +14,7 @@ import {
     getInvoiceById,
     updateInvoice,
 } from "../../services/api";
+import Loader from "../../components/Loader";
 
 function CreateInvoice() {
     const navigate = useNavigate();
@@ -249,13 +251,15 @@ function CreateInvoice() {
                     unit_price: Number(item.unit_price),
                     tax_rate: Number(item.tax_rate),
                 })),
-            }
+            };
 
-            const response = isEditMode ?
-                await updateInvoice(id, invoiceData) :
-                await createInvoice(invoiceData);
+            const response = isEditMode
+                ? await updateInvoice(id, invoiceData)
+                : await createInvoice(invoiceData);
 
-            navigate(isEditMode ? `/invoices/${id}` : "/invoices");
+            navigate(
+                isEditMode ? `/invoices/${id}` : "/invoices"
+            );
         } catch (error) {
             setError(
                 error.message ||
@@ -268,40 +272,54 @@ function CreateInvoice() {
         }
     };
 
+    const inputClass =
+        "w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light";
+
+    const labelClass =
+        "mb-2 block text-sm font-semibold text-ink";
+
+    const smallInputClass =
+        "w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:ring-4 focus:ring-yellow-light";
+
     if (loading) {
-        return (
-            <div className="flex min-h-[400px] items-center justify-center">
-                <p className="text-sm text-muted">
-                    Loading...
-                </p>
-            </div>
-        );
+        return <Loader fullScreen />;
     }
 
     return (
         <div className="mx-auto max-w-6xl space-y-6">
-            <div className="flex items-center gap-4">
+            {/* Header */}
+            <div className="flex items-start gap-3 sm:items-center">
                 <button
                     type="button"
                     onClick={() => navigate("/invoices")}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white text-muted transition hover:text-ink"
+                    aria-label="Back to invoices"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-muted shadow-sm transition hover:border-border-dark hover:bg-cream hover:text-ink"
                 >
-                    <ArrowLeft size={18} />
+                    <ArrowLeft size={19} />
                 </button>
 
                 <div>
-                    <h1 className="text-2xl font-bold text-ink">
-                        {isEditMode ? "Edit Invoice" : "Create Invoice"}
+                    <p className="mb-0.5 text-xs font-bold uppercase tracking-[0.16em] text-yellow-dark">
+                        Billing
+                    </p>
+
+                    <h1 className="text-2xl font-bold tracking-tight text-ink">
+                        {isEditMode
+                            ? "Edit Invoice"
+                            : "Create Invoice"}
                     </h1>
 
                     <p className="mt-1 text-sm text-muted">
-                        {isEditMode ? "Update an invoice for your customer." : "Create a new invoice for your customer."}
+                        {isEditMode
+                            ? "Update an invoice for your customer."
+                            : "Create a new invoice for your customer."}
                     </p>
                 </div>
             </div>
 
+            {/* Error */}
             {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
+                <div className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm leading-5 text-danger">
                     {error}
                 </div>
             )}
@@ -310,247 +328,155 @@ function CreateInvoice() {
                 onSubmit={handleSubmit}
                 className="space-y-6"
             >
-                <div className="rounded-2xl border border-border bg-white p-6">
-                    <h2 className="text-base font-semibold text-ink">
-                        Invoice Details
-                    </h2>
+                {/* Invoice Details */}
+                <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                    <div className="h-1 bg-gradient-to-r from-yellow-dark via-yellow to-yellow-light" />
 
-                    <div className="mt-5 grid gap-5 md:grid-cols-3">
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-ink">
-                                Customer
-                            </label>
+                    <div className="p-5 sm:p-6">
+                        <div className="mb-6 flex items-start gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-light text-ink">
+                                <FileText size={19} />
+                            </div>
 
-                            <select
-                                value={customerId}
-                                onChange={(event) =>
-                                    setCustomerId(
-                                        event.target.value
-                                    )
-                                }
-                                className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-ink"
-                            >
-                                <option value="">
-                                    Select customer
-                                </option>
+                            <div>
+                                <h2 className="text-lg font-bold text-ink">
+                                    Invoice Details
+                                </h2>
 
-                                {customers.map((customer) => (
-                                    <option
-                                        key={customer.id}
-                                        value={customer.id}
-                                    >
-                                        {customer.name}
-                                        {customer.company_name
-                                            ? ` - ${customer.company_name}`
-                                            : ""}
+                                <p className="mt-1 text-sm text-muted">
+                                    Choose the customer and invoice
+                                    dates.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid gap-5 md:grid-cols-3">
+                            <div>
+                                <label
+                                    htmlFor="invoice-customer"
+                                    className={labelClass}
+                                >
+                                    Customer
+                                </label>
+
+                                <select
+                                    id="invoice-customer"
+                                    value={customerId}
+                                    onChange={(event) =>
+                                        setCustomerId(
+                                            event.target.value
+                                        )
+                                    }
+                                    className={inputClass}
+                                >
+                                    <option value="">
+                                        Select customer
                                     </option>
-                                ))}
-                            </select>
-                        </div>
 
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-ink">
-                                Issue Date
-                            </label>
-
-                            <input
-                                type="date"
-                                value={issueDate}
-                                onChange={(event) =>
-                                    setIssueDate(
-                                        event.target.value
-                                    )
-                                }
-                                className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-ink"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-ink">
-                                Due Date
-                            </label>
-
-                            <input
-                                type="date"
-                                value={dueDate}
-                                onChange={(event) =>
-                                    setDueDate(
-                                        event.target.value
-                                    )
-                                }
-                                className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-ink"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="rounded-2xl border border-border bg-white p-6">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h2 className="text-base font-semibold text-ink">
-                                Items
-                            </h2>
-
-                            <p className="mt-1 text-sm text-muted">
-                                Add products or custom invoice items.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={addItem}
-                            className="flex items-center gap-2 rounded-xl bg-yellow px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-yellow-dark"
-                        >
-                            <Plus size={17} />
-                            Add Item
-                        </button>
-                    </div>
-
-                    <div className="mt-6 space-y-4">
-                        {items.map((item, index) => (
-                            <div
-                                key={index}
-                                className="rounded-xl border border-border bg-cream p-4"
-                            >
-                                <div className="grid gap-4 lg:grid-cols-[1.2fr_1.5fr_0.7fr_1fr_0.7fr_auto]">
-                                    <div>
-                                        <label className="mb-2 block text-xs font-medium text-muted">
-                                            Product
-                                        </label>
-
-                                        <select
-                                            value={
-                                                item.product_id
-                                            }
-                                            onChange={(event) =>
-                                                handleProductChange(
-                                                    index,
-                                                    event.target
-                                                        .value
-                                                )
-                                            }
-                                            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-ink"
+                                    {customers.map((customer) => (
+                                        <option
+                                            key={customer.id}
+                                            value={customer.id}
                                         >
-                                            <option value="">
-                                                Custom item
-                                            </option>
+                                            {customer.name}
+                                            {customer.company_name
+                                                ? ` - ${customer.company_name}`
+                                                : ""}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
 
-                                            {products.map(
-                                                (product) => (
-                                                    <option
-                                                        key={
-                                                            product.id
-                                                        }
-                                                        value={
-                                                            product.id
-                                                        }
-                                                    >
-                                                        {
-                                                            product.name
-                                                        }
-                                                    </option>
-                                                )
-                                            )}
-                                        </select>
-                                    </div>
+                            <div>
+                                <label
+                                    htmlFor="invoice-issue-date"
+                                    className={labelClass}
+                                >
+                                    Issue Date
+                                </label>
 
-                                    <div>
-                                        <label className="mb-2 block text-xs font-medium text-muted">
-                                            Description
-                                        </label>
+                                <input
+                                    id="invoice-issue-date"
+                                    type="date"
+                                    value={issueDate}
+                                    onChange={(event) =>
+                                        setIssueDate(
+                                            event.target.value
+                                        )
+                                    }
+                                    className={inputClass}
+                                />
+                            </div>
 
-                                        <input
-                                            type="text"
-                                            value={
-                                                item.description
-                                            }
-                                            onChange={(event) =>
-                                                updateItem(
-                                                    index,
-                                                    "description",
-                                                    event.target
-                                                        .value
-                                                )
-                                            }
-                                            placeholder="Item description"
-                                            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-ink"
-                                        />
-                                    </div>
+                            <div>
+                                <label
+                                    htmlFor="invoice-due-date"
+                                    className={labelClass}
+                                >
+                                    Due Date
+                                </label>
 
-                                    <div>
-                                        <label className="mb-2 block text-xs font-medium text-muted">
-                                            Quantity
-                                        </label>
+                                <input
+                                    id="invoice-due-date"
+                                    type="date"
+                                    value={dueDate}
+                                    onChange={(event) =>
+                                        setDueDate(
+                                            event.target.value
+                                        )
+                                    }
+                                    className={inputClass}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-                                        <input
-                                            type="number"
-                                            min="0.01"
-                                            step="0.01"
-                                            value={
-                                                item.quantity
-                                            }
-                                            onChange={(event) =>
-                                                updateItem(
-                                                    index,
-                                                    "quantity",
-                                                    event.target
-                                                        .value
-                                                )
-                                            }
-                                            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-ink"
-                                        />
-                                    </div>
+                {/* Items */}
+                <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                    <div className="p-5 sm:p-6">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 className="text-lg font-bold text-ink">
+                                    Invoice Items
+                                </h2>
 
-                                    <div>
-                                        <label className="mb-2 block text-xs font-medium text-muted">
-                                            Unit Price
-                                        </label>
+                                <p className="mt-1 text-sm text-muted">
+                                    Add products or custom invoice
+                                    items.
+                                </p>
+                            </div>
 
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            step="0.01"
-                                            value={
-                                                item.unit_price
-                                            }
-                                            onChange={(event) =>
-                                                updateItem(
-                                                    index,
-                                                    "unit_price",
-                                                    event.target
-                                                        .value
-                                                )
-                                            }
-                                            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-ink"
-                                        />
-                                    </div>
+                            <button
+                                type="button"
+                                onClick={addItem}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-dark"
+                            >
+                                <Plus
+                                    size={17}
+                                    className="text-yellow"
+                                />
+                                Add Item
+                            </button>
+                        </div>
 
-                                    <div>
-                                        <label className="mb-2 block text-xs font-medium text-muted">
-                                            Tax %
-                                        </label>
+                        <div className="mt-6 space-y-4">
+                            {items.map((item, index) => (
+                                <div
+                                    key={index}
+                                    className="rounded-2xl border border-border bg-cream p-4 sm:p-5"
+                                >
+                                    <div className="mb-4 flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-yellow-light text-xs font-bold text-ink">
+                                                {index + 1}
+                                            </span>
 
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max="100"
-                                            step="0.01"
-                                            value={
-                                                item.tax_rate
-                                            }
-                                            onChange={(event) =>
-                                                updateItem(
-                                                    index,
-                                                    "tax_rate",
-                                                    event.target
-                                                        .value
-                                                )
-                                            }
-                                            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-ink"
-                                        />
-                                    </div>
+                                            <span className="text-sm font-semibold text-ink">
+                                                Item {index + 1}
+                                            </span>
+                                        </div>
 
-                                    <div className="flex items-end">
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -559,131 +485,332 @@ function CreateInvoice() {
                                             disabled={
                                                 items.length === 1
                                             }
-                                            className="flex h-9 w-9 items-center justify-center rounded-lg text-danger transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-30"
+                                            title="Remove item"
+                                            className="rounded-lg border border-danger/20 p-2 text-danger transition hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-30"
                                         >
-                                            <Trash2 size={17} />
+                                            <Trash2 size={16} />
                                         </button>
                                     </div>
+
+                                    <div className="grid gap-4 lg:grid-cols-[1.1fr_1.5fr_0.7fr_1fr_0.7fr]">
+                                        <div>
+                                            <label
+                                                htmlFor={`product-${index}`}
+                                                className="mb-2 block text-xs font-semibold text-muted"
+                                            >
+                                                Product
+                                            </label>
+
+                                            <select
+                                                id={`product-${index}`}
+                                                value={
+                                                    item.product_id
+                                                }
+                                                onChange={(event) =>
+                                                    handleProductChange(
+                                                        index,
+                                                        event.target
+                                                            .value
+                                                    )
+                                                }
+                                                className={smallInputClass}
+                                            >
+                                                <option value="">
+                                                    Custom item
+                                                </option>
+
+                                                {products.map(
+                                                    (product) => (
+                                                        <option
+                                                            key={
+                                                                product.id
+                                                            }
+                                                            value={
+                                                                product.id
+                                                            }
+                                                        >
+                                                            {
+                                                                product.name
+                                                            }
+                                                        </option>
+                                                    )
+                                                )}
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                htmlFor={`description-${index}`}
+                                                className="mb-2 block text-xs font-semibold text-muted"
+                                            >
+                                                Description
+                                            </label>
+
+                                            <input
+                                                id={`description-${index}`}
+                                                type="text"
+                                                value={
+                                                    item.description
+                                                }
+                                                onChange={(event) =>
+                                                    updateItem(
+                                                        index,
+                                                        "description",
+                                                        event.target
+                                                            .value
+                                                    )
+                                                }
+                                                placeholder="Item description"
+                                                className={smallInputClass}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                htmlFor={`quantity-${index}`}
+                                                className="mb-2 block text-xs font-semibold text-muted"
+                                            >
+                                                Quantity
+                                            </label>
+
+                                            <input
+                                                id={`quantity-${index}`}
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                value={
+                                                    item.quantity
+                                                }
+                                                onChange={(event) =>
+                                                    updateItem(
+                                                        index,
+                                                        "quantity",
+                                                        event.target
+                                                            .value
+                                                    )
+                                                }
+                                                className={smallInputClass}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                htmlFor={`price-${index}`}
+                                                className="mb-2 block text-xs font-semibold text-muted"
+                                            >
+                                                Unit Price
+                                            </label>
+
+                                            <input
+                                                id={`price-${index}`}
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={
+                                                    item.unit_price
+                                                }
+                                                onChange={(event) =>
+                                                    updateItem(
+                                                        index,
+                                                        "unit_price",
+                                                        event.target
+                                                            .value
+                                                    )
+                                                }
+                                                className={smallInputClass}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                htmlFor={`tax-${index}`}
+                                                className="mb-2 block text-xs font-semibold text-muted"
+                                            >
+                                                Tax %
+                                            </label>
+
+                                            <input
+                                                id={`tax-${index}`}
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="0.01"
+                                                value={
+                                                    item.tax_rate
+                                                }
+                                                onChange={(event) =>
+                                                    updateItem(
+                                                        index,
+                                                        "tax_rate",
+                                                        event.target
+                                                            .value
+                                                    )
+                                                }
+                                                className={smallInputClass}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+                                        <span className="text-xs font-medium uppercase tracking-wide text-muted">
+                                            Item Total
+                                        </span>
+
+                                        <span className="text-sm font-bold text-ink">
+                                            {formatCurrency(
+                                                getItemSubtotal(
+                                                    item
+                                                ) +
+                                                getItemTax(
+                                                    item
+                                                )
+                                            )}
+                                        </span>
+                                    </div>
                                 </div>
-
-                                <div className="mt-3 flex justify-end text-sm">
-                                    <span className="text-muted">
-                                        Item total:
-                                    </span>
-
-                                    <span className="ml-2 font-semibold text-ink">
-                                        {formatCurrency(
-                                            getItemSubtotal(
-                                                item
-                                            ) +
-                                            getItemTax(
-                                                item
-                                            )
-                                        )}
-                                    </span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <div className="rounded-2xl border border-border bg-white p-6">
-                        <h2 className="text-base font-semibold text-ink">
-                            Additional Information
-                        </h2>
-
-                        <div className="mt-5 space-y-5">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-ink">
-                                    Notes
-                                </label>
-
-                                <textarea
-                                    rows="4"
-                                    value={notes}
-                                    onChange={(event) =>
-                                        setNotes(
-                                            event.target.value
-                                        )
-                                    }
-                                    placeholder="Add a note for your customer..."
-                                    className="w-full resize-none rounded-xl border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-ink"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-ink">
-                                    Terms & Conditions
-                                </label>
-
-                                <textarea
-                                    rows="4"
-                                    value={terms}
-                                    onChange={(event) =>
-                                        setTerms(
-                                            event.target.value
-                                        )
-                                    }
-                                    placeholder="Payment terms, conditions..."
-                                    className="w-full resize-none rounded-xl border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-ink"
-                                />
-                            </div>
+                            ))}
                         </div>
                     </div>
+                </section>
 
-                    <div className="rounded-2xl border border-border bg-white p-6">
-                        <h2 className="text-base font-semibold text-ink">
-                            Summary
-                        </h2>
+                {/* Additional Information + Summary */}
+                <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+                    {/* Additional Information */}
+                    <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                        <div className="p-5 sm:p-6">
+                            <h2 className="text-lg font-bold text-ink">
+                                Additional Information
+                            </h2>
 
-                        <div className="mt-5 space-y-4">
-                            <div className="flex justify-between text-sm">
-                                <span className="text-muted">
-                                    Subtotal
-                                </span>
+                            <p className="mt-1 text-sm text-muted">
+                                Add optional notes and payment terms.
+                            </p>
 
-                                <span className="font-medium text-ink">
-                                    {formatCurrency(subtotal)}
-                                </span>
+                            <div className="mt-6 space-y-5">
+                                <div>
+                                    <label
+                                        htmlFor="invoice-notes"
+                                        className={labelClass}
+                                    >
+                                        Notes
+                                    </label>
+
+                                    <textarea
+                                        id="invoice-notes"
+                                        rows="5"
+                                        value={notes}
+                                        onChange={(event) =>
+                                            setNotes(
+                                                event.target.value
+                                            )
+                                        }
+                                        placeholder="Add a note for your customer..."
+                                        className={`${inputClass} resize-none`}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="invoice-terms"
+                                        className={labelClass}
+                                    >
+                                        Terms & Conditions
+                                    </label>
+
+                                    <textarea
+                                        id="invoice-terms"
+                                        rows="5"
+                                        value={terms}
+                                        onChange={(event) =>
+                                            setTerms(
+                                                event.target.value
+                                            )
+                                        }
+                                        placeholder="Payment terms, conditions..."
+                                        className={`${inputClass} resize-none`}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Summary */}
+                    <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                        <div className="h-1 bg-yellow" />
+
+                        <div className="p-5 sm:p-6">
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-yellow-dark">
+                                    Invoice Summary
+                                </p>
+
+                                <h2 className="mt-1 text-lg font-bold text-ink">
+                                    Total Amount
+                                </h2>
                             </div>
 
-                            <div className="flex justify-between text-sm">
-                                <span className="text-muted">
-                                    Tax
-                                </span>
+                            <div className="mt-6 rounded-2xl bg-cream p-5">
+                                <div className="space-y-4">
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-muted">
+                                            Subtotal
+                                        </span>
 
-                                <span className="font-medium text-ink">
-                                    {formatCurrency(taxAmount)}
-                                </span>
-                            </div>
+                                        <span className="font-medium text-ink">
+                                            {formatCurrency(
+                                                subtotal
+                                            )}
+                                        </span>
+                                    </div>
 
-                            <div className="border-t border-border pt-4">
-                                <div className="flex justify-between">
-                                    <span className="text-base font-semibold text-ink">
-                                        Total
-                                    </span>
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-muted">
+                                            Tax
+                                        </span>
 
-                                    <span className="text-xl font-bold text-ink">
-                                        {formatCurrency(
-                                            totalAmount
-                                        )}
-                                    </span>
+                                        <span className="font-medium text-ink">
+                                            {formatCurrency(
+                                                taxAmount
+                                            )}
+                                        </span>
+                                    </div>
+
+                                    <div className="border-t border-border pt-4">
+                                        <div className="flex items-end justify-between gap-4">
+                                            <span className="text-base font-semibold text-ink">
+                                                Total
+                                            </span>
+
+                                            <span className="text-2xl font-bold tracking-tight text-ink">
+                                                {formatCurrency(
+                                                    totalAmount
+                                                )}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="mt-4 w-full rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
+                                className="mt-5 w-full rounded-xl bg-ink px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {saving
-                                    ? isEditMode ? "Updating Invoice..." : "Creating Invoice..."
-                                    : isEditMode ? "Update Invoice" : "Create Invoice"}
-
+                                    ? isEditMode
+                                        ? "Updating Invoice..."
+                                        : "Creating Invoice..."
+                                    : isEditMode
+                                        ? "Update Invoice"
+                                        : "Create Invoice"}
                             </button>
+
+                            <p className="mt-3 text-center text-xs leading-5 text-muted">
+                                Review the invoice details before
+                                submitting.
+                            </p>
                         </div>
-                    </div>
+                    </section>
                 </div>
             </form>
         </div>

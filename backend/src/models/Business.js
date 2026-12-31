@@ -66,6 +66,27 @@ const Business = sequelize.define(
             allowNull: false,
             defaultValue: "INV",
         },
+
+        payment_provider: {
+            type: DataTypes.STRING(50),
+            allowNull: true,
+        },
+
+        payment_account_id: {
+            type: DataTypes.STRING(255),
+            allowNull: true,
+        },
+
+        payment_account_status: {
+            type: DataTypes.ENUM(
+                "not_connected",
+                "pending",
+                "connected",
+                "disconnected"
+            ),
+            allowNull: false,
+            defaultValue: "not_connected",
+        }
     },
     {
         tableName: "businesses",

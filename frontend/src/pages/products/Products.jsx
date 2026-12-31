@@ -15,6 +15,7 @@ import {
     updateProduct,
     deleteProduct,
 } from "../../services/api";
+import Loader from "../../components/Loader";
 
 const initialForm = {
     name: "",
@@ -205,131 +206,162 @@ function Products() {
         });
     };
 
+    const inputClass =
+        "w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light";
+
+    const labelClass =
+        "mb-2 block text-sm font-semibold text-ink";
+
     return (
-        <div className="min-h-full bg-cream">
-            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                {/* Header */}
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-black text-yellow">
-                            <Box size={21} />
-                        </div>
-
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-ink">
-                                Products & Services
-                            </h1>
-
-                            <p className="mt-1 text-sm text-muted">
-                                Manage the products and services you
-                                bill your customers for.
-                            </p>
-                        </div>
+        <div className="mx-auto max-w-7xl space-y-6">
+            {/* Header */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-yellow shadow-sm">
+                        <Box size={21} />
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setShowForm(true);
-                            setEditingId(null);
-                            setFormData(initialForm);
-                            setError("");
-                            setSuccess("");
-                        }}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-dark"
-                    >
-                        <Plus size={18} />
-                        Add Product
-                    </button>
+                    <div>
+                        <p className="mb-0.5 text-xs font-bold uppercase tracking-[0.16em] text-yellow-dark">
+                            Catalog
+                        </p>
+
+                        <h1 className="text-2xl font-bold tracking-tight text-ink">
+                            Products & Services
+                        </h1>
+
+                        <p className="mt-1 text-sm text-muted">
+                            Manage the products and services you bill your
+                            customers for.
+                        </p>
+                    </div>
                 </div>
 
-                {/* Messages */}
-                {error && (
-                    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
-                        {error}
-                    </div>
-                )}
+                <button
+                    type="button"
+                    onClick={() => {
+                        setShowForm(true);
+                        setEditingId(null);
+                        setFormData(initialForm);
+                        setError("");
+                        setSuccess("");
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-dark"
+                >
+                    <Plus size={18} className="text-yellow" />
+                    Add Product
+                </button>
+            </div>
 
-                {success && (
-                    <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-success">
-                        {success}
-                    </div>
-                )}
+            {/* Messages */}
+            {error && (
+                <div className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm leading-5 text-danger">
+                    {error}
+                </div>
+            )}
 
-                {/* Form */}
-                {showForm && (
-                    <div className="mb-6 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
-                        <div className="mb-5 flex items-center justify-between">
-                            <div>
-                                <h2 className="text-lg font-bold text-ink">
-                                    {editingId
-                                        ? "Edit Product"
-                                        : "Add Product"}
-                                </h2>
+            {success && (
+                <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm leading-5 text-success">
+                    {success}
+                </div>
+            )}
 
-                                <p className="mt-1 text-sm text-muted">
-                                    {editingId
-                                        ? "Update your product or service information."
-                                        : "Add something you sell or bill your customers for."}
-                                </p>
+            {/* Form */}
+            {showForm && (
+                <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                    <div className="h-1 bg-gradient-to-r from-yellow-dark via-yellow to-yellow-light" />
+
+                    <div className="p-5 sm:p-6">
+                        <div className="mb-6 flex items-start justify-between gap-4">
+                            <div className="flex items-start gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-light text-ink">
+                                    <Box size={19} />
+                                </div>
+
+                                <div>
+                                    <h2 className="text-lg font-bold text-ink">
+                                        {editingId
+                                            ? "Edit Product"
+                                            : "Add Product"}
+                                    </h2>
+
+                                    <p className="mt-1 text-sm text-muted">
+                                        {editingId
+                                            ? "Update your product or service information."
+                                            : "Add something you sell or bill your customers for."}
+                                    </p>
+                                </div>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={closeForm}
                                 className="rounded-lg p-2 text-muted transition hover:bg-cream hover:text-ink"
+                                aria-label="Close form"
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
                         <form onSubmit={handleSubmit}>
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                 {/* Name */}
                                 <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-ink">
+                                    <label
+                                        htmlFor="product-name"
+                                        className={labelClass}
+                                    >
                                         Name *
                                     </label>
 
                                     <input
+                                        id="product-name"
                                         type="text"
                                         name="name"
                                         value={formData.name}
                                         onChange={handleChange}
                                         placeholder="Website Development"
-                                        className="w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow focus:ring-2 focus:ring-yellow-light"
+                                        className={inputClass}
                                     />
                                 </div>
 
                                 {/* Unit */}
                                 <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-ink">
+                                    <label
+                                        htmlFor="product-unit"
+                                        className={labelClass}
+                                    >
                                         Unit
                                     </label>
 
                                     <input
+                                        id="product-unit"
                                         type="text"
                                         name="unit"
                                         value={formData.unit}
                                         onChange={handleChange}
                                         placeholder="unit"
-                                        className="w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow focus:ring-2 focus:ring-yellow-light"
+                                        className={inputClass}
                                     />
                                 </div>
 
                                 {/* Price */}
                                 <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-ink">
+                                    <label
+                                        htmlFor="product-price"
+                                        className={labelClass}
+                                    >
                                         Price *
                                     </label>
 
                                     <div className="relative">
                                         <DollarSign
                                             size={17}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
                                         />
 
                                         <input
+                                            id="product-price"
                                             type="number"
                                             name="price"
                                             min="0"
@@ -337,48 +369,62 @@ function Products() {
                                             value={formData.price}
                                             onChange={handleChange}
                                             placeholder="0.00"
-                                            className="w-full rounded-xl border border-border bg-cream py-3 pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow focus:ring-2 focus:ring-yellow-light"
+                                            className={`${inputClass} pl-10`}
                                         />
                                     </div>
                                 </div>
 
                                 {/* Tax */}
                                 <div>
-                                    <label className="mb-1.5 block text-sm font-medium text-ink">
+                                    <label
+                                        htmlFor="product-tax"
+                                        className={labelClass}
+                                    >
                                         Tax Rate (%)
                                     </label>
 
-                                    <input
-                                        type="number"
-                                        name="tax_rate"
-                                        min="0"
-                                        max="100"
-                                        step="0.01"
-                                        value={formData.tax_rate}
-                                        onChange={handleChange}
-                                        placeholder="18"
-                                        className="w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow focus:ring-2 focus:ring-yellow-light"
-                                    />
+                                    <div className="relative">
+                                        <input
+                                            id="product-tax"
+                                            type="number"
+                                            name="tax_rate"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            value={formData.tax_rate}
+                                            onChange={handleChange}
+                                            placeholder="18"
+                                            className={`${inputClass} pr-12`}
+                                        />
+
+                                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-muted">
+                                            %
+                                        </span>
+                                    </div>
                                 </div>
 
                                 {/* Description */}
                                 <div className="md:col-span-2">
-                                    <label className="mb-1.5 block text-sm font-medium text-ink">
+                                    <label
+                                        htmlFor="product-description"
+                                        className={labelClass}
+                                    >
                                         Description
                                     </label>
 
                                     <textarea
+                                        id="product-description"
                                         name="description"
                                         value={formData.description}
                                         onChange={handleChange}
                                         rows={3}
                                         placeholder="Describe this product or service..."
-                                        className="w-full resize-none rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow focus:ring-2 focus:ring-yellow-light"
+                                        className={`${inputClass} resize-none`}
                                     />
                                 </div>
                             </div>
 
-                            <div className="mt-5 flex justify-end gap-3">
+                            <div className="mt-7 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
                                 <button
                                     type="button"
                                     onClick={closeForm}
@@ -390,7 +436,7 @@ function Products() {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {saving
                                         ? "Saving..."
@@ -401,11 +447,13 @@ function Products() {
                             </div>
                         </form>
                     </div>
-                )}
+                </div>
+            )}
 
-                {/* Product List */}
-                <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-                    <div className="border-b border-border px-5 py-4">
+            {/* Product List */}
+            <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                <div className="flex flex-col gap-1 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
                         <h2 className="font-semibold text-ink">
                             All Products & Services
                         </h2>
@@ -416,126 +464,126 @@ function Products() {
                         </p>
                     </div>
 
-                    {loading ? (
-                        <div className="flex min-h-60 items-center justify-center">
-                            <p className="text-sm text-muted">
-                                Loading products...
-                            </p>
-                        </div>
-                    ) : products.length === 0 ? (
-                        <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center">
-                            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-light text-ink">
-                                <Box size={25} />
-                            </div>
-
-                            <h3 className="text-base font-semibold text-ink">
-                                No products yet
-                            </h3>
-
-                            <p className="mt-1 max-w-sm text-sm text-muted">
-                                Add your first product or service to use
-                                it on invoices.
-                            </p>
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowForm(true);
-                                    setFormData(initialForm);
-                                    setEditingId(null);
-                                }}
-                                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-dark"
-                            >
-                                <Plus size={17} />
-                                Add Product
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="divide-y divide-border">
-                            {products.map((product) => (
-                                <div
-                                    key={product.id}
-                                    className="flex flex-col gap-4 px-5 py-5 transition hover:bg-cream/50 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="flex min-w-0 items-start gap-4">
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-yellow-light text-ink">
-                                            <Box size={19} />
-                                        </div>
-
-                                        <div className="min-w-0">
-                                            <h3 className="font-semibold text-ink">
-                                                {product.name}
-                                            </h3>
-
-                                            {product.description && (
-                                                <div className="mt-1 flex items-start gap-1.5 text-sm text-muted">
-                                                    <FileText
-                                                        size={14}
-                                                        className="mt-0.5 shrink-0"
-                                                    />
-
-                                                    <span className="line-clamp-2">
-                                                        {
-                                                            product.description
-                                                        }
-                                                    </span>
-                                                </div>
-                                            )}
-
-                                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
-                                                <span className="font-semibold text-ink">
-                                                    ₹
-                                                    {formatPrice(
-                                                        product.price
-                                                    )}
-                                                </span>
-
-                                                <span>
-                                                    / {product.unit}
-                                                </span>
-
-                                                <span>
-                                                    Tax:{" "}
-                                                    {Number(
-                                                        product.tax_rate || 0
-                                                    )}
-                                                    %
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex shrink-0 items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleEdit(product)
-                                            }
-                                            title="Edit product"
-                                            className="rounded-lg border border-border p-2.5 text-muted transition hover:border-yellow hover:bg-yellow-light hover:text-ink"
-                                        >
-                                            <Pencil size={17} />
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleDelete(product.id)
-                                            }
-                                            disabled={
-                                                deletingId === product.id
-                                            }
-                                            title="Delete product"
-                                            className="rounded-lg border border-red-200 p-2.5 text-danger transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                                        >
-                                            <Trash2 size={17} />
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
+                    {products.length > 0 && (
+                        <div className="hidden rounded-lg bg-cream px-3 py-1.5 text-xs font-medium text-muted sm:block">
+                            Ready for invoicing
                         </div>
                     )}
                 </div>
+
+                {loading ? (
+                    <Loader fullScreen />
+                ) : products.length === 0 ? (
+                    <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center">
+                        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-light text-ink">
+                            <Box size={25} />
+                        </div>
+
+                        <h3 className="text-base font-semibold text-ink">
+                            No products yet
+                        </h3>
+
+                        <p className="mt-1 max-w-sm text-sm leading-6 text-muted">
+                            Add your first product or service to use it on
+                            invoices.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setShowForm(true);
+                                setFormData(initialForm);
+                                setEditingId(null);
+                            }}
+                            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-dark"
+                        >
+                            <Plus size={17} className="text-yellow" />
+                            Add Product
+                        </button>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-border">
+                        {products.map((product) => (
+                            <div
+                                key={product.id}
+                                className="flex flex-col gap-4 px-5 py-5 transition hover:bg-cream/50 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                <div className="flex min-w-0 items-start gap-4">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-yellow-light text-ink">
+                                        <Box size={19} />
+                                    </div>
+
+                                    <div className="min-w-0">
+                                        <h3 className="font-semibold text-ink">
+                                            {product.name}
+                                        </h3>
+
+                                        {product.description && (
+                                            <div className="mt-1 flex items-start gap-1.5 text-sm text-muted">
+                                                <FileText
+                                                    size={14}
+                                                    className="mt-0.5 shrink-0"
+                                                />
+
+                                                <span className="line-clamp-2">
+                                                    {product.description}
+                                                </span>
+                                            </div>
+                                        )}
+
+                                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
+                                            <span className="font-semibold text-ink">
+                                                ₹
+                                                {formatPrice(
+                                                    product.price
+                                                )}
+                                            </span>
+
+                                            <span>
+                                                / {product.unit}
+                                            </span>
+
+                                            <span>
+                                                Tax:{" "}
+                                                {Number(
+                                                    product.tax_rate || 0
+                                                )}
+                                                %
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleEdit(product)
+                                        }
+                                        title="Edit product"
+                                        className="rounded-lg border border-border p-2.5 text-muted transition hover:border-yellow hover:bg-yellow-light hover:text-ink"
+                                    >
+                                        <Pencil size={17} />
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleDelete(product.id)
+                                        }
+                                        disabled={
+                                            deletingId === product.id
+                                        }
+                                        title="Delete product"
+                                        className="rounded-lg border border-danger/20 p-2.5 text-danger transition hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <Trash2 size={17} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );

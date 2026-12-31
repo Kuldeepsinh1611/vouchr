@@ -6,6 +6,12 @@ const {
     Business,
 } = require("../models");
 
+const fs = require("fs");
+const path = require("path");
+
+const { generateInvoicePdf } = require("../utils/invoicePdf");
+const { sendEmail } = require("../services/email.service");
+
 const createInvoice = async (req, res) => {
     try {
         const {
@@ -619,10 +625,260 @@ const updateInvoiceStatus = async (req, res) => {
     }
 };
 
+const downloadInvoicePdf = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const business = await Business.findOne({
+            where: {
+                user_id: req.user.id,
+            },
+        });
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Business not found",
+            });
+        }
+
+        const invoice = await Invoice.findOne({
+            where: {
+                id,
+                business_id: business.id,
+            },
+            include: [
+                {
+                    model: Business,
+                    as: "business",
+                },
+                {
+                    model: Customer,
+                    as: "customer",
+                },
+                {
+                    model: InvoiceItem,
+                    as: "items",
+                    include: [
+                        {
+                            model: Product,
+                            as: "product",
+                            required: false,
+                        },
+                    ],
+                },
+            ],
+        });
+
+        if (!invoice) {
+            return res.status(404).json({
+                success: false,
+                message: "Invoice not found",
+            });
+        }
+
+        const pdfBuffer = await generateInvoicePdf(
+            invoice.toJSON()
+        );
+
+        const uploadDir = path.join(
+            __dirname,
+            "../../uploads/invoices"
+        );
+
+        await fs.promises.mkdir(uploadDir, {
+            recursive: true,
+        });
+
+        const fileName = `${invoice.invoice_number}.pdf`;
+
+        const filePath = path.join(
+            uploadDir,
+            fileName
+        );
+
+        await fs.promises.writeFile(
+            filePath,
+            pdfBuffer
+        );
+
+        const pdfUrl = `/uploads/invoices/${fileName}`;
+
+        await invoice.update({
+            pdf_url: pdfUrl,
+        });
+
+        res.setHeader(
+            "Content-Type",
+            "application/pdf"
+        );
+
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${fileName}"`
+        );
+
+        return res.send(pdfBuffer);
+    } catch (error) {
+        console.error(
+            "Download invoice PDF error:",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to generate invoice PDF",
+        });
+    }
+};
+
+const sendInvoiceEmail = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const business = await Business.findOne({
+            where: {
+                user_id: req.user.id,
+            },
+        });
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Business not found",
+            });
+        }
+
+        const invoice = await Invoice.findOne({
+            where: {
+                id,
+                business_id: business.id,
+            },
+            include: [
+                {
+                    model: Business,
+                    as: "business",
+                },
+                {
+                    model: Customer,
+                    as: "customer",
+                },
+                {
+                    model: InvoiceItem,
+                    as: "items",
+                    include: [
+                        {
+                            model: Product,
+                            as: "product",
+                            required: false,
+                        },
+                    ],
+                },
+            ],
+        });
+
+        if (!invoice) {
+            return res.status(404).json({
+                success: false,
+                message: "Invoice not found",
+            });
+        }
+
+        if (!invoice.customer?.email) {
+            return res.status(400).json({
+                success: false,
+                message: "Customer does not have an email address",
+            });
+        }
+
+        const pdfBuffer = await generateInvoicePdf(
+            invoice.toJSON()
+        );
+
+        await sendEmail({
+            to: invoice.customer.email,
+            subject: `Invoice ${invoice.invoice_number} from ${business.business_name}`,
+            html: `
+                <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+                    <h2>Invoice ${invoice.invoice_number}</h2>
+
+                    <p>Hello ${invoice.customer.name},</p>
+
+                    <p>
+                        Please find your invoice from
+                        <strong>${business.business_name}</strong>
+                        attached to this email.
+                    </p>
+
+                    <p>
+                        <strong>Invoice:</strong> ${invoice.invoice_number}<br>
+                        <strong>Total:</strong> ₹${Number(invoice.total_amount).toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+            })}
+                    </p>
+
+                    ${invoice.due_date
+                    ? `
+                                <p>
+                                    <strong>Due Date:</strong>
+                                    ${invoice.due_date}
+                                </p>
+                            `
+                    : ""
+                }
+
+                    <p>
+                        Thank you for your business.
+                    </p>
+
+                    <p>
+                        Regards,<br>
+                        <strong>${business.business_name}</strong>
+                    </p>
+                </div>
+            `,
+            attachments: [
+                {
+                    filename: `${invoice.invoice_number}.pdf`,
+                    content: pdfBuffer,
+                    contentType: "application/pdf",
+                },
+            ],
+        });
+
+        await invoice.update({
+            status: "sent",
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Invoice sent successfully",
+            data: {
+                invoice_id: invoice.id,
+                invoice_number: invoice.invoice_number,
+                customer_email: invoice.customer.email,
+                status: "sent",
+            },
+        });
+    } catch (error) {
+        console.error(
+            "Send invoice email error:",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to send invoice email",
+        });
+    }
+};
+
 module.exports = {
     createInvoice,
     updateInvoice,
     getInvoices,
     getInvoiceById,
     updateInvoiceStatus,
+    downloadInvoicePdf,
+    sendInvoiceEmail,
 };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { getMyBusiness } from "../services/api";
+import Loader from "./Loader";
 
 function BusinessSetupGuard({ children }) {
     const [loading, setLoading] = useState(true);
@@ -26,13 +27,7 @@ function BusinessSetupGuard({ children }) {
     }, []);
 
     if (loading) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-cream">
-                <div className="text-sm font-medium text-muted">
-                    Loading...
-                </div>
-            </div>
-        );
+        return <Loader fullScreen />;
     }
 
     if (!hasBusiness) {

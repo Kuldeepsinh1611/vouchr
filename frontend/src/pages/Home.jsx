@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCurrentUser } from "../services/api";
 import { logout } from "../utils/auth";
+import Loader from "../components/Loader";
 
 function Home() {
     const [user, setUser] = useState(null);
@@ -30,7 +31,7 @@ function Home() {
     };
 
     if (loading) {
-        return <p>Loading...</p>;
+        return <Loader fullScreen />;
     }
 
     if (!user) {

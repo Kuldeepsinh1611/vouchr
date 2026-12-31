@@ -13,6 +13,8 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import Products from "./pages/products/Products";
 import CreateInvoice from "./pages/invoices/CreateInvoice";
 import InvoiceDetail from "./pages/invoices/InvoiceDetail";
+import Settings from "./pages/Settings";
+import PayPalCallback from "./pages/PayPalCallback";
 
 function App() {
   return (
@@ -28,6 +30,15 @@ function App() {
           element={
             <ProtectedRoute>
               <BusinessSetup />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/settings/paypal/callback"
+          element={
+            <ProtectedRoute>
+              <PayPalCallback />
             </ProtectedRoute>
           }
         />
@@ -49,6 +60,7 @@ function App() {
           <Route path="/invoices/create" element={<CreateInvoice />} />
           <Route path="/invoices/:id/edit" element={<CreateInvoice />} />
           <Route path="/invoices/:id" element={<InvoiceDetail />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
       </Routes>
     </BrowserRouter>

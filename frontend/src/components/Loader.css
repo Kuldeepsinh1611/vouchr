@@ -1,0 +1,256 @@
+:root {
+    --vouchr-loader-bg: #0a0a0b;
+    --vouchr-loader-disc: #1c1c1c;
+    --vouchr-loader-ink: #ffffff;
+    --vouchr-loader-glow: 255, 255, 255;
+    --vouchr-loader-duration: 3.6s;
+}
+
+/* Normal loader inside a page */
+.vouchr-loader-container {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 220px;
+
+    background: rgba(17, 17, 17, 0.22);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+/* Full-screen loading overlay */
+.vouchr-loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: grid;
+    place-items: center;
+
+    background: rgba(17, 17, 17, 0.22);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+/* Small loader container */
+.vouchr-loader-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 92px;
+    height: 92px;
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 22px;
+
+    background: rgba(10, 10, 11, 0.92);
+
+    box-shadow:
+        0 18px 45px rgba(17, 17, 17, 0.22),
+        0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* Loader itself */
+.vouchr-loader {
+    width: 64px;
+    height: 64px;
+
+    overflow: visible;
+}
+
+.vouchr-loader * {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.vouchr-loader .glow {
+    fill: rgba(var(--vouchr-loader-glow), 0.22);
+    filter: blur(24px);
+    opacity: 0;
+
+    animation:
+        vouchr-glow var(--vouchr-loader-duration) ease-in-out infinite;
+}
+
+.vouchr-loader .disc {
+    fill: var(--vouchr-loader-disc);
+    opacity: 0;
+
+    animation:
+        vouchr-disc var(--vouchr-loader-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.vouchr-loader .v {
+    fill: var(--vouchr-loader-ink);
+}
+
+.vouchr-loader .v-draw {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 150;
+    stroke-linejoin: miter;
+
+    stroke-dasharray: 870;
+    stroke-dashoffset: 870;
+
+    animation:
+        vouchr-draw var(--vouchr-loader-duration) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.vouchr-loader .star {
+    fill: var(--vouchr-loader-ink);
+    opacity: 0;
+
+    transform: scale(0) rotate(-90deg);
+}
+
+.vouchr-loader .s1 {
+    animation:
+        vouchr-pop var(--vouchr-loader-duration) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+
+.vouchr-loader .s2 {
+    animation:
+        vouchr-pop2 var(--vouchr-loader-duration) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+
+@keyframes vouchr-disc {
+    0% {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    14% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    90% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+}
+
+@keyframes vouchr-glow {
+
+    0%,
+    10% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    55% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    75% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+
+    88% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.15);
+    }
+}
+
+@keyframes vouchr-draw {
+
+    0%,
+    16% {
+        stroke-dashoffset: 870;
+    }
+
+    52%,
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes vouchr-pop {
+
+    0%,
+    50% {
+        opacity: 0;
+        transform: scale(0) rotate(-90deg);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1.15) rotate(0);
+    }
+
+    64% {
+        transform: scale(1) rotate(0);
+    }
+
+    90% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes vouchr-pop2 {
+
+    0%,
+    56% {
+        opacity: 0;
+        transform: scale(0) rotate(-90deg);
+    }
+
+    66% {
+        opacity: 1;
+        transform: scale(1.2) rotate(0);
+    }
+
+    70% {
+        transform: scale(1) rotate(0);
+    }
+
+    90% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vouchr-loader * {
+        animation: none !important;
+    }
+
+    .vouchr-loader .disc,
+    .vouchr-loader .star {
+        opacity: 1;
+        transform: none;
+    }
+
+    .vouchr-loader .v-draw {
+        stroke-dashoffset: 0;
+    }
+
+    .vouchr-loader .glow {
+        opacity: 0.6;
+    }
+}

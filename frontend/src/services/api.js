@@ -136,3 +136,65 @@ export const updateInvoiceStatus = (id, status) => {
         body: JSON.stringify({ status }),
     });
 };
+
+export const downloadInvoicePdf = async (id) => {
+    const token = getAccessToken();
+
+    const response = await fetch(
+        `${API_URL}/invoices/${id}/pdf`,
+        {
+            headers: {
+                ...(token && {
+                    Authorization: `Bearer ${token}`,
+                }),
+            },
+        }
+    );
+
+    if (!response.ok) {
+        let message = "Failed to download invoice PDF";
+
+        try {
+            const data = await response.json();
+            message = data.message || message;
+        } catch {
+            // Response was not JSON.
+        }
+
+        throw new Error(message);
+    }
+
+    return response.blob();
+};
+
+export const sendInvoice = (id) => {
+    return apiRequest(`/invoices/${id}/send`, {
+        method: "POST",
+    });
+};
+
+export const getPaymentAccount = () => {
+    return apiRequest("/business/payment-account");
+};
+
+export const connectPayPal = () => {
+    return apiRequest(
+        "/business/payment-account/connect",
+        {
+            method: "POST",
+        }
+    );
+};
+
+export const disconnectPayPal = () => {
+    return apiRequest(
+        "/business/payment-account/disconnect",
+        {
+            method: "POST",
+        }
+    );
+};
+
+export const getDashboardData = () => {
+    return apiRequest("/dashboard");
+};
