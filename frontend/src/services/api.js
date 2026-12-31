@@ -198,3 +198,54 @@ export const disconnectPayPal = () => {
 export const getDashboardData = () => {
     return apiRequest("/dashboard");
 };
+
+// Razorpay BYOG Account Endpoints
+export const getRazorpayAccount = () => {
+    return apiRequest("/business/payment-account/razorpay");
+};
+
+export const saveRazorpayAccount = (payload) => {
+    return apiRequest("/business/payment-account/razorpay", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+};
+
+export const disconnectRazorpayAccount = () => {
+    return apiRequest("/business/payment-account/razorpay", {
+        method: "DELETE",
+    });
+};
+
+// Public Unauthenticated Invoice Checkout Endpoints
+const publicRequest = async (endpoint, options = {}) => {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers,
+        },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+    }
+    return data;
+};
+
+export const getPublicInvoice = (token) => {
+    return publicRequest(`/public/invoices/${token}`);
+};
+
+export const createPublicRazorpayOrder = (token) => {
+    return publicRequest(`/public/invoices/${token}/razorpay/order`, {
+        method: "POST",
+    });
+};
+
+export const verifyPublicRazorpayPayment = (token, payload) => {
+    return publicRequest(`/public/invoices/${token}/razorpay/verify`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+};

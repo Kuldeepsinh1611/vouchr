@@ -77,6 +77,12 @@ const Invoice = sequelize.define(
             allowNull: true,
         },
 
+        public_token: {
+            type: DataTypes.STRING(64),
+            allowNull: true,
+            unique: true,
+        },
+
         notes: {
             type: DataTypes.TEXT,
             allowNull: true,

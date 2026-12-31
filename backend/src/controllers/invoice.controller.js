@@ -4,6 +4,7 @@ const {
     Customer,
     Product,
     Business,
+    Payment,
 } = require("../models");
 
 const fs = require("fs");
@@ -11,6 +12,21 @@ const path = require("path");
 
 const { generateInvoicePdf } = require("../utils/invoicePdf");
 const { sendEmail } = require("../services/email.service");
+const { generatePublicToken } = require("../utils/crypto");
+
+const ensurePublicToken = async (invoice) => {
+    if (!invoice.public_token) {
+        const token = generatePublicToken();
+        await invoice.update({ public_token: token });
+        invoice.public_token = token;
+    }
+    return invoice.public_token;
+};
+
+const buildPaymentUrl = (publicToken) => {
+    const frontendBase = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/+$/, "");
+    return `${frontendBase}/pay/${publicToken}`;
+};
 
 const createInvoice = async (req, res) => {
     try {
@@ -186,6 +202,7 @@ const createInvoice = async (req, res) => {
             total_amount: totalAmount,
             notes: notes || null,
             terms: terms || null,
+            public_token: generatePublicToken(),
         });
 
         await InvoiceItem.bulkCreate(
@@ -526,6 +543,22 @@ const getInvoiceById = async (req, res) => {
                         },
                     ],
                 },
+                {
+                    model: Payment,
+                    as: "payments",
+                    attributes: [
+                        "id",
+                        "provider",
+                        "order_id",
+                        "transaction_id",
+                        "amount",
+                        "currency",
+                        "method",
+                        "status",
+                        "paid_at",
+                    ],
+                    required: false,
+                },
             ],
         });
 
@@ -535,6 +568,8 @@ const getInvoiceById = async (req, res) => {
                 message: "Invoice not found",
             });
         }
+
+        await ensurePublicToken(invoice);
 
         return res.status(200).json({
             success: true,
@@ -677,9 +712,12 @@ const downloadInvoicePdf = async (req, res) => {
             });
         }
 
-        const pdfBuffer = await generateInvoicePdf(
-            invoice.toJSON()
-        );
+        await ensurePublicToken(invoice);
+
+        const pdfBuffer = await generateInvoicePdf({
+            ...invoice.toJSON(),
+            payment_url: buildPaymentUrl(invoice.public_token),
+        });
 
         const uploadDir = path.join(
             __dirname,
@@ -791,15 +829,19 @@ const sendInvoiceEmail = async (req, res) => {
             });
         }
 
-        const pdfBuffer = await generateInvoicePdf(
-            invoice.toJSON()
-        );
+        await ensurePublicToken(invoice);
+        const paymentUrl = buildPaymentUrl(invoice.public_token);
+
+        const pdfBuffer = await generateInvoicePdf({
+            ...invoice.toJSON(),
+            payment_url: paymentUrl,
+        });
 
         await sendEmail({
             to: invoice.customer.email,
             subject: `Invoice ${invoice.invoice_number} from ${business.business_name}`,
             html: `
-                <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #14151a;">
                     <h2>Invoice ${invoice.invoice_number}</h2>
 
                     <p>Hello ${invoice.customer.name},</p>
@@ -822,6 +864,17 @@ const sendInvoiceEmail = async (req, res) => {
                                 <p>
                                     <strong>Due Date:</strong>
                                     ${invoice.due_date}
+                                </p>
+                            `
+                    : ""
+                }
+
+                    ${invoice.status !== "paid" && invoice.status !== "cancelled"
+                    ? `
+                                <p style="margin: 24px 0;">
+                                    <a href="${paymentUrl}" style="display: inline-block; padding: 12px 24px; border-radius: 999px; background: #14151a; color: #ffffff; text-decoration: none; font-weight: 600;">
+                                        View &amp; Pay Invoice →
+                                    </a>
                                 </p>
                             `
                     : ""

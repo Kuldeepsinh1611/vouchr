@@ -4,6 +4,8 @@ const Customer = require("./Customer");
 const Product = require("./Product");
 const Invoice = require("./Invoice");
 const InvoiceItem = require("./InvoiceItem");
+const PaymentAccount = require("./PaymentAccount");
+const Payment = require("./Payment");
 
 User.hasOne(Business, {
     foreignKey: "user_id",
@@ -75,6 +77,46 @@ InvoiceItem.belongsTo(Product, {
     as: "product",
 });
 
+Business.hasMany(PaymentAccount, {
+    foreignKey: "business_id",
+    as: "paymentAccounts",
+});
+
+PaymentAccount.belongsTo(Business, {
+    foreignKey: "business_id",
+    as: "business",
+});
+
+Business.hasMany(Payment, {
+    foreignKey: "business_id",
+    as: "payments",
+});
+
+Payment.belongsTo(Business, {
+    foreignKey: "business_id",
+    as: "business",
+});
+
+Invoice.hasMany(Payment, {
+    foreignKey: "invoice_id",
+    as: "payments",
+});
+
+Payment.belongsTo(Invoice, {
+    foreignKey: "invoice_id",
+    as: "invoice",
+});
+
+PaymentAccount.hasMany(Payment, {
+    foreignKey: "payment_account_id",
+    as: "payments",
+});
+
+Payment.belongsTo(PaymentAccount, {
+    foreignKey: "payment_account_id",
+    as: "paymentAccount",
+});
+
 module.exports = {
     User,
     Business,
@@ -82,4 +124,6 @@ module.exports = {
     Product,
     Invoice,
     InvoiceItem,
+    PaymentAccount,
+    Payment,
 };

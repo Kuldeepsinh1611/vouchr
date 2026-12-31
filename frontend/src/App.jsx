@@ -15,6 +15,7 @@ import CreateInvoice from "./pages/invoices/CreateInvoice";
 import InvoiceDetail from "./pages/invoices/InvoiceDetail";
 import Settings from "./pages/Settings";
 import PayPalCallback from "./pages/PayPalCallback";
+import PayInvoice from "./pages/PayInvoice";
 import { ToastProvider } from "./components/ToastContext";
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
           {/* Public */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/pay/:token" element={<PayInvoice />} />
 
           {/* Business Setup */}
           <Route

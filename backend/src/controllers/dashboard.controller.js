@@ -1,6 +1,6 @@
 const { Op, fn, col } = require("sequelize");
 
-const { Invoice, Customer, Business } = require("../models");
+const { Invoice, Customer, Business, Payment } = require("../models");
 const { sequelize } = require("../config/database");
 
 const getDashboardData = async (req, res) => {
@@ -60,49 +60,53 @@ const getDashboardData = async (req, res) => {
 
         // Calculate the date range: current month + previous five months.
         const now = new Date();
+        const startDate = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+        const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
-        const startDate = new Date(
-            now.getFullYear(),
-            now.getMonth() - 5,
-            1
-        );
-
-        const endDate = new Date(
-            now.getFullYear(),
-            now.getMonth() + 1,
-            1
-        );
-
-        // Get monthly revenue from paid invoices.
-        // updated_at is temporary until we introduce a payment table.
-        const monthExpression = fn(
-            "DATE_FORMAT",
-            col("updated_at"),
-            "%Y-%m"
-        );
-
-        const monthlyRevenueRows = await Invoice.findAll({
+        // Prefer real captured Payment timestamps (payments.paid_at) when available
+        const paymentMonthExpr = fn("DATE_FORMAT", col("paid_at"), "%Y-%m");
+        const capturedPaymentRows = await Payment.findAll({
             attributes: [
-                [monthExpression, "month"],
-                [
-                    fn("SUM", col("total_amount")),
-                    "revenue",
-                ],
+                [paymentMonthExpr, "month"],
+                [fn("SUM", col("amount")), "revenue"],
             ],
             where: {
                 business_id: businessId,
-                status: "paid",
-                updated_at: {
+                status: "captured",
+                paid_at: {
                     [Op.gte]: startDate,
                     [Op.lt]: endDate,
                 },
             },
-            group: [monthExpression],
-            order: [[monthExpression, "ASC"]],
+            group: [paymentMonthExpr],
+            order: [[paymentMonthExpr, "ASC"]],
             raw: true,
         });
 
-        // Create all six months, including months with zero revenue.
+        let monthlyRevenueRows = capturedPaymentRows;
+
+        // Fallback to paid invoices updated_at if no gateway payment rows exist yet
+        if (monthlyRevenueRows.length === 0) {
+            const invoiceMonthExpr = fn("DATE_FORMAT", col("updated_at"), "%Y-%m");
+            monthlyRevenueRows = await Invoice.findAll({
+                attributes: [
+                    [invoiceMonthExpr, "month"],
+                    [fn("SUM", col("total_amount")), "revenue"],
+                ],
+                where: {
+                    business_id: businessId,
+                    status: "paid",
+                    updated_at: {
+                        [Op.gte]: startDate,
+                        [Op.lt]: endDate,
+                    },
+                },
+                group: [invoiceMonthExpr],
+                order: [[invoiceMonthExpr, "ASC"]],
+                raw: true,
+            });
+        }
+
         const monthlyRevenueMap = new Map(
             monthlyRevenueRows.map((item) => [
                 item.month,
@@ -120,10 +124,7 @@ const getDashboardData = async (req, res) => {
             );
 
             const year = date.getFullYear();
-            const monthNumber = String(
-                date.getMonth() + 1
-            ).padStart(2, "0");
-
+            const monthNumber = String(date.getMonth() + 1).padStart(2, "0");
             const monthKey = `${year}-${monthNumber}`;
 
             monthlyRevenue.push({

@@ -148,7 +148,7 @@ function Register() {
                                 </div>
                             </div>
 
-                            {errorMessage && (
+                            {/* {errorMessage && (
                                 <div className="rounded-2xl border border-[#f5c2cf] bg-[#fdecef] px-4 py-3 text-xs font-medium text-[#c81e45]">
                                     {errorMessage}
                                 </div>
@@ -158,7 +158,7 @@ function Register() {
                                 <div className="rounded-2xl border border-[#bce7d5] bg-[#e6f7ef] px-4 py-3 text-xs font-medium text-[#0f7d52]">
                                     {successMessage}
                                 </div>
-                            )}
+                            )} */}
 
                             <button
                                 type="submit"
