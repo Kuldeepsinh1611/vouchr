@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-    ArrowRight,
-    CheckCircle2,
-    UserPlus,
-} from "lucide-react";
+import { ArrowRight, Eye, EyeOff, UserPlus } from "lucide-react";
 import { registerUser } from "../services/api";
+import AuthShell from "../components/AuthShell";
 import Loader from "../components/Loader";
+import { useToast } from "../components/ToastContext";
 
 function Register() {
+    const toast = useToast();
     const [formData, setFormData] = useState({
         name: "",
         email: "",
         password: "",
     });
+    const [showPassword, setShowPassword] = useState(false);
 
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
@@ -40,6 +39,7 @@ function Register() {
             const response = await registerUser(formData);
 
             setSuccessMessage(response.message);
+            toast.success(response.message || "Your account is ready. Please sign in.", "Account created");
 
             setFormData({
                 name: "",
@@ -48,62 +48,37 @@ function Register() {
             });
         } catch (error) {
             setErrorMessage(error.message);
+            toast.error(error.message || "Could not create account.", "Registration failed");
         } finally {
             setLoading(false);
         }
     };
 
-    if (loading) {
-        return <Loader fullScreen />;
-    }
-
     return (
-        <div className="min-h-screen bg-cream px-4 py-6 sm:px-6 lg:px-8">
-            <div className="mx-auto grid min-h-[calc(100vh-3rem)] max-w-6xl overflow-hidden rounded-3xl border border-border bg-white shadow-[0_24px_70px_rgba(17,17,17,0.08)] lg:grid-cols-2">
-
-                {/* Form Section */}
-                <div className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
-                    <div className="w-full max-w-md">
-
-                        {/* Mobile Logo */}
-                        <div className="mb-12 flex items-center gap-3 lg:hidden">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-yellow">
-                                <span className="text-lg font-black">
-                                    V
-                                </span>
-                            </div>
-
-                            <span className="text-2xl font-bold tracking-tight text-ink">
-                                Vouchr
-                            </span>
-                        </div>
-
-                        {/* Heading */}
-                        <div className="mb-8">
-                            <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-light text-ink">
+        <>
+            {loading && <Loader fullScreen />}
+            <AuthShell mode="register">
+                {({ onSwitchMode }) => (
+                    <div className="vouchr-fade-up">
+                        <div className="mb-7">
+                            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#fce7f3] text-[#9d2769]">
                                 <UserPlus className="h-5 w-5" />
                             </div>
 
-                            <h1 className="text-3xl font-bold tracking-tight text-ink">
+                            <h2 className="text-3xl font-bold tracking-tight text-ink">
                                 Create your account
-                            </h1>
+                            </h2>
 
-                            <p className="mt-2 text-sm leading-6 text-muted">
-                                Start managing your invoices and
-                                customers with Vouchr.
+                            <p className="mt-1.5 text-sm leading-6 text-muted">
+                                Start organizing invoices, clients, and revenue with Vouchr.
                             </p>
                         </div>
 
-                        {/* Form */}
-                        <form
-                            onSubmit={handleSubmit}
-                            className="space-y-5"
-                        >
-                            {/* Name */}
+                        <form onSubmit={handleSubmit} className="space-y-4">
                             <div>
                                 <label
                                     htmlFor="name"
-                                    className="mb-2 block text-sm font-semibold text-ink"
+                                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
                                 >
                                     Full name
                                 </label>
@@ -115,15 +90,16 @@ function Register() {
                                     value={formData.name}
                                     onChange={handleChange}
                                     placeholder="Enter your full name"
-                                    className="w-full rounded-xl border border-border bg-cream px-4 py-3.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light"
+                                    autoComplete="name"
+                                    required
+                                    className="vouchr-input"
                                 />
                             </div>
 
-                            {/* Email */}
                             <div>
                                 <label
                                     htmlFor="email"
-                                    className="mb-2 block text-sm font-semibold text-ink"
+                                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
                                 >
                                     Email address
                                 </label>
@@ -135,146 +111,81 @@ function Register() {
                                     value={formData.email}
                                     onChange={handleChange}
                                     placeholder="you@example.com"
-                                    className="w-full rounded-xl border border-border bg-cream px-4 py-3.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light"
+                                    autoComplete="email"
+                                    required
+                                    className="vouchr-input"
                                 />
                             </div>
 
-                            {/* Password */}
                             <div>
                                 <label
                                     htmlFor="password"
-                                    className="mb-2 block text-sm font-semibold text-ink"
+                                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
                                 >
                                     Password
                                 </label>
 
-                                <input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    value={formData.password}
-                                    onChange={handleChange}
-                                    placeholder="Create a password"
-                                    className="w-full rounded-xl border border-border bg-cream px-4 py-3.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light"
-                                />
+                                <div className="relative">
+                                    <input
+                                        id="password"
+                                        type={showPassword ? "text" : "password"}
+                                        name="password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        placeholder="Create a strong password"
+                                        autoComplete="new-password"
+                                        required
+                                        className="vouchr-input pr-11"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((prev) => !prev)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-subtle transition hover:text-ink cursor-pointer"
+                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                    >
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                </div>
                             </div>
 
-                            {/* Error */}
                             {errorMessage && (
-                                <div className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm leading-5 text-danger">
+                                <div className="rounded-2xl border border-[#f5c2cf] bg-[#fdecef] px-4 py-3 text-xs font-medium text-[#c81e45]">
                                     {errorMessage}
                                 </div>
                             )}
 
-                            {/* Success */}
                             {successMessage && (
-                                <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm leading-5 text-success">
+                                <div className="rounded-2xl border border-[#bce7d5] bg-[#e6f7ef] px-4 py-3 text-xs font-medium text-[#0f7d52]">
                                     {successMessage}
                                 </div>
                             )}
 
-                            {/* Submit */}
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
+                                className="vouchr-btn-primary group mt-2 w-full py-3.5"
                             >
-                                {loading
-                                    ? "Creating account..."
-                                    : "Create account"}
-
+                                {loading ? "Creating account..." : "Create account"}
                                 {!loading && (
-                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                                 )}
                             </button>
                         </form>
 
-                        {/* Login Link */}
-                        <p className="mt-8 text-center text-sm text-muted">
+                        <p className="mt-7 text-center text-sm text-muted">
                             Already have an account?{" "}
-
-                            <Link
-                                to="/login"
-                                className="font-semibold text-ink underline decoration-yellow decoration-2 underline-offset-4 transition hover:text-yellow-dark"
+                            <button
+                                type="button"
+                                onClick={() => onSwitchMode("login")}
+                                className="font-semibold text-ink underline decoration-[#f9a8d4] decoration-2 underline-offset-4 transition hover:text-[#9d2769] cursor-pointer"
                             >
                                 Sign in
-                            </Link>
+                            </button>
                         </p>
                     </div>
-                </div>
-
-                {/* Brand Panel */}
-                <div className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-12">
-
-                    <div className="relative z-10">
-                        {/* Logo */}
-                        <div className="mb-16 flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow text-ink">
-                                <span className="text-lg font-black">
-                                    V
-                                </span>
-                            </div>
-
-                            <span className="text-2xl font-bold tracking-tight">
-                                Vouchr
-                            </span>
-                        </div>
-
-                        <div className="max-w-md">
-                            <p className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-yellow">
-                                Built for your business
-                            </p>
-
-                            <h2 className="text-5xl font-bold leading-[1.08] tracking-tight xl:text-[52px]">
-                                Less paperwork.
-                                <br />
-                                More business.
-                            </h2>
-
-                            <p className="mt-7 max-w-sm text-base leading-7 text-white/60">
-                                Create professional invoices, keep
-                                track of customers and bring your
-                                everyday business workflow into one
-                                place.
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Features */}
-                    <div className="relative z-10 space-y-4">
-                        <div className="flex items-center gap-3 text-sm text-white/60">
-                            <CheckCircle2 className="h-5 w-5 shrink-0 text-yellow" />
-                            <span>
-                                Professional invoices
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-3 text-sm text-white/60">
-                            <CheckCircle2 className="h-5 w-5 shrink-0 text-yellow" />
-                            <span>
-                                Simple customer management
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-3 text-sm text-white/60">
-                            <CheckCircle2 className="h-5 w-5 shrink-0 text-yellow" />
-                            <span>
-                                One organized workspace
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Decorative shapes */}
-                    <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full border-[45px] border-yellow/10" />
-
-                    <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-yellow/5" />
-
-                    <div className="absolute bottom-24 right-20 h-2 w-2 rounded-full bg-yellow/30" />
-
-                    <div className="absolute bottom-36 right-32 h-1.5 w-1.5 rounded-full bg-yellow/20" />
-                </div>
-            </div>
-        </div>
+                )}
+            </AuthShell>
+        </>
     );
 }
 

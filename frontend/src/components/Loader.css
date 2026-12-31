@@ -1,9 +1,9 @@
 :root {
-    --vouchr-loader-bg: #0a0a0b;
-    --vouchr-loader-disc: #1c1c1c;
+    --vouchr-loader-bg: #14151a;
+    --vouchr-loader-disc: #14151a;
     --vouchr-loader-ink: #ffffff;
-    --vouchr-loader-glow: 255, 255, 255;
-    --vouchr-loader-duration: 3.6s;
+    --vouchr-loader-glow: 167, 139, 250;
+    --vouchr-loader-duration: 3.2s;
 }
 
 /* Normal loader inside a page */
@@ -11,11 +11,11 @@
     display: grid;
     place-items: center;
     width: 100%;
-    min-height: 220px;
-
-    background: rgba(17, 17, 17, 0.22);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    min-height: 260px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 /* Full-screen loading overlay */
@@ -27,35 +27,39 @@
     display: grid;
     place-items: center;
 
-    background: rgba(17, 17, 17, 0.22);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    background:
+        radial-gradient(at 15% 20%, rgba(253, 214, 190, 0.52) 0px, transparent 50%),
+        radial-gradient(at 85% 15%, rgba(204, 220, 255, 0.54) 0px, transparent 50%),
+        radial-gradient(at 80% 85%, rgba(246, 202, 232, 0.52) 0px, transparent 50%),
+        rgba(248, 246, 252, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
-/* Small loader container */
+/* Frosted glass loader container */
 .vouchr-loader-card {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 92px;
-    height: 92px;
+    width: 96px;
+    height: 96px;
 
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 28px;
 
-    background: rgba(10, 10, 11, 0.92);
+    background: rgba(255, 255, 255, 0.85);
 
     box-shadow:
-        0 18px 45px rgba(17, 17, 17, 0.22),
-        0 0 0 1px rgba(255, 255, 255, 0.04);
+        0 24px 50px -16px rgba(55, 42, 85, 0.22),
+        0 4px 14px rgba(20, 21, 26, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 /* Loader itself */
 .vouchr-loader {
-    width: 64px;
-    height: 64px;
-
+    width: 66px;
+    height: 66px;
     overflow: visible;
 }
 
@@ -65,20 +69,16 @@
 }
 
 .vouchr-loader .glow {
-    fill: rgba(var(--vouchr-loader-glow), 0.22);
-    filter: blur(24px);
+    fill: rgba(var(--vouchr-loader-glow), 0.28);
+    filter: blur(26px);
     opacity: 0;
-
-    animation:
-        vouchr-glow var(--vouchr-loader-duration) ease-in-out infinite;
+    animation: vouchr-glow var(--vouchr-loader-duration) ease-in-out infinite;
 }
 
 .vouchr-loader .disc {
     fill: var(--vouchr-loader-disc);
     opacity: 0;
-
-    animation:
-        vouchr-disc var(--vouchr-loader-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    animation: vouchr-disc var(--vouchr-loader-duration) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
 
 .vouchr-loader .v {
@@ -90,29 +90,23 @@
     stroke: #fff;
     stroke-width: 150;
     stroke-linejoin: miter;
-
     stroke-dasharray: 870;
     stroke-dashoffset: 870;
-
-    animation:
-        vouchr-draw var(--vouchr-loader-duration) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    animation: vouchr-draw var(--vouchr-loader-duration) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 .vouchr-loader .star {
     fill: var(--vouchr-loader-ink);
     opacity: 0;
-
     transform: scale(0) rotate(-90deg);
 }
 
 .vouchr-loader .s1 {
-    animation:
-        vouchr-pop var(--vouchr-loader-duration) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+    animation: vouchr-pop var(--vouchr-loader-duration) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
 }
 
 .vouchr-loader .s2 {
-    animation:
-        vouchr-pop2 var(--vouchr-loader-duration) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+    animation: vouchr-pop2 var(--vouchr-loader-duration) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
 }
 
 @keyframes vouchr-disc {

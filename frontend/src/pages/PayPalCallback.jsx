@@ -1,59 +1,61 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { CheckCircle2, CreditCard } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, CheckCircle2, CreditCard } from "lucide-react";
 
 const PayPalCallback = () => {
     const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
 
     const [message, setMessage] = useState(
         "Processing PayPal connection..."
     );
 
     useEffect(() => {
-        const params = Object.fromEntries(
-            searchParams.entries()
-        );
-
+        const params = Object.fromEntries(searchParams.entries());
         console.log("PayPal callback params:", params);
 
         setMessage(
-            "PayPal returned successfully. Check the browser console."
+            "PayPal returned successfully. You can now head back to Settings to check your payment status."
         );
     }, [searchParams]);
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-8">
-            <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-white shadow-[0_16px_50px_rgba(17,17,17,0.08)]">
-                {/* Gold accent */}
-                <div className="h-1 bg-gradient-to-r from-yellow-dark via-yellow to-yellow-light" />
+        <div className="vouchr-aurora-bg flex min-h-screen items-center justify-center px-4 py-8">
+            <div className="vouchr-shell vouchr-fade-up w-full max-w-md rounded-[30px] p-8 text-center sm:p-10">
+                <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink shadow-md">
+                    <img
+                        src="/vouchr-logo.svg"
+                        alt="Vouchr"
+                        className="h-9 w-9 object-contain"
+                    />
+                </div>
 
-                <div className="p-8 text-center sm:p-10">
-                    {/* Icon */}
-                    <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-light text-ink">
-                        <CreditCard size={25} />
-                    </div>
+                <div className="mx-auto mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eaf3fe] text-[#1d5fbf]">
+                    <CreditCard size={20} />
+                </div>
 
-                    {/* Heading */}
-                    <h1 className="text-xl font-bold tracking-tight text-ink">
-                        PayPal Connection
-                    </h1>
+                <h1 className="text-2xl font-bold tracking-tight text-ink">
+                    PayPal Connection
+                </h1>
 
-                    {/* Message */}
-                    <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-                        {message}
-                    </p>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+                    {message}
+                </p>
 
-                    {/* Success indicator */}
-                    <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-cream px-3 py-1.5">
-                        <CheckCircle2
-                            size={15}
-                            className="text-success"
-                        />
+                <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full bg-[#e6f7ef] px-3.5 py-1.5 text-xs font-semibold text-[#0f7d52]">
+                    <CheckCircle2 size={15} />
+                    Callback received
+                </div>
 
-                        <span className="text-xs font-semibold text-muted">
-                            Callback received
-                        </span>
-                    </div>
+                <div className="mt-7">
+                    <button
+                        type="button"
+                        onClick={() => navigate("/settings")}
+                        className="vouchr-btn-primary w-full py-3"
+                    >
+                        <ArrowLeft size={15} />
+                        Back to Settings
+                    </button>
                 </div>
             </div>
         </div>

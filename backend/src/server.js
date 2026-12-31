@@ -6,6 +6,7 @@ require("dotenv").config();
 
 const routes = require("./routes");
 const { sequelize, connectDatabase } = require("./config/database");
+const resetDatabase = require("./utils/resetDatabase");
 
 require("./models");
 
@@ -22,6 +23,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api", routes);
 
 const startServer = async () => {
+    // await resetDatabase(); // To Reset Database
+
     await connectDatabase();
 
     await sequelize.sync({

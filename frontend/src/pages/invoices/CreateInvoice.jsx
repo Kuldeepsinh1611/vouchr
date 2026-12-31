@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-    ArrowLeft,
-    FileText,
-    Plus,
-    Trash2,
-} from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { useToast } from "../../components/ToastContext";
 
 import {
     createInvoice,
@@ -14,11 +10,12 @@ import {
     getInvoiceById,
     updateInvoice,
 } from "../../services/api";
-import Loader from "../../components/Loader";
+import { formatCurrency } from "../../utils/format";
 
 function CreateInvoice() {
     const navigate = useNavigate();
-
+    const toast = useToast();
+    const { currency = "INR" } = useOutletContext() || {};
     const { id } = useParams();
     const isEditMode = Boolean(id);
 
@@ -27,7 +24,6 @@ function CreateInvoice() {
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-
     const [error, setError] = useState("");
 
     const [customerId, setCustomerId] = useState("");
@@ -35,7 +31,6 @@ function CreateInvoice() {
         new Date().toISOString().split("T")[0]
     );
     const [dueDate, setDueDate] = useState("");
-
     const [notes, setNotes] = useState("");
     const [terms, setTerms] = useState("");
 
@@ -61,8 +56,8 @@ function CreateInvoice() {
                         getProducts(),
                     ]);
 
-                setCustomers(customersResponse.data.customers);
-                setProducts(productsResponse.data.products);
+                setCustomers(customersResponse.data.customers || []);
+                setProducts(productsResponse.data.products || []);
 
                 if (isEditMode) {
                     const invoiceResponse = await getInvoiceById(id);
@@ -85,9 +80,7 @@ function CreateInvoice() {
                     );
                 }
             } catch (error) {
-                setError(
-                    error.message || "Failed to load invoice"
-                );
+                setError(error.message || "Failed to load invoice");
             } finally {
                 setLoading(false);
             }
@@ -100,10 +93,7 @@ function CreateInvoice() {
         setItems((currentItems) =>
             currentItems.map((item, itemIndex) =>
                 itemIndex === index
-                    ? {
-                        ...item,
-                        [field]: value,
-                    }
+                    ? { ...item, [field]: value }
                     : item
             )
         );
@@ -123,14 +113,9 @@ function CreateInvoice() {
     };
 
     const removeItem = (index) => {
-        if (items.length === 1) {
-            return;
-        }
-
+        if (items.length === 1) return;
         setItems((currentItems) =>
-            currentItems.filter(
-                (_, itemIndex) => itemIndex !== index
-            )
+            currentItems.filter((_, itemIndex) => itemIndex !== index)
         );
     };
 
@@ -159,50 +144,24 @@ function CreateInvoice() {
         );
     };
 
-    const getItemSubtotal = (item) => {
-        return (
-            Number(item.quantity || 0) *
-            Number(item.unit_price || 0)
-        );
-    };
+    const getItemSubtotal = (item) =>
+        Number(item.quantity || 0) * Number(item.unit_price || 0);
 
-    const getItemTax = (item) => {
-        return (
-            getItemSubtotal(item) *
-            (Number(item.tax_rate || 0) / 100)
-        );
-    };
+    const getItemTax = (item) =>
+        getItemSubtotal(item) * (Number(item.tax_rate || 0) / 100);
 
-    const subtotal = items.reduce(
-        (total, item) => total + getItemSubtotal(item),
-        0
-    );
-
-    const taxAmount = items.reduce(
-        (total, item) => total + getItemTax(item),
-        0
-    );
-
+    const subtotal = items.reduce((total, item) => total + getItemSubtotal(item), 0);
+    const taxAmount = items.reduce((total, item) => total + getItemTax(item), 0);
     const totalAmount = subtotal + taxAmount;
-
-    const formatCurrency = (amount) => {
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 2,
-        }).format(Number(amount || 0));
-    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-
         setError("");
 
         if (!customerId) {
             setError("Please select a customer");
             return;
         }
-
         if (!issueDate) {
             setError("Issue date is required");
             return;
@@ -213,21 +172,15 @@ function CreateInvoice() {
                 setError("Every item needs a description");
                 return;
             }
-
             if (Number(item.quantity) <= 0) {
                 setError("Quantity must be greater than 0");
                 return;
             }
-
             if (Number(item.unit_price) < 0) {
                 setError("Unit price cannot be negative");
                 return;
             }
-
-            if (
-                Number(item.tax_rate) < 0 ||
-                Number(item.tax_rate) > 100
-            ) {
+            if (Number(item.tax_rate) < 0 || Number(item.tax_rate) > 100) {
                 setError("Tax rate must be between 0 and 100");
                 return;
             }
@@ -235,7 +188,6 @@ function CreateInvoice() {
 
         try {
             setSaving(true);
-
             const invoiceData = {
                 customer_id: Number(customerId),
                 issue_date: issueDate,
@@ -243,9 +195,7 @@ function CreateInvoice() {
                 notes: notes || null,
                 terms: terms || null,
                 items: items.map((item) => ({
-                    product_id: item.product_id
-                        ? Number(item.product_id)
-                        : null,
+                    product_id: item.product_id ? Number(item.product_id) : null,
                     description: item.description,
                     quantity: Number(item.quantity),
                     unit_price: Number(item.unit_price),
@@ -253,564 +203,307 @@ function CreateInvoice() {
                 })),
             };
 
-            const response = isEditMode
-                ? await updateInvoice(id, invoiceData)
-                : await createInvoice(invoiceData);
-
-            navigate(
-                isEditMode ? `/invoices/${id}` : "/invoices"
-            );
+            if (isEditMode) {
+                await updateInvoice(id, invoiceData);
+                toast.success("Your invoice changes have been saved.", "Invoice updated");
+                navigate(`/invoices/${id}`);
+            } else {
+                const res = await createInvoice(invoiceData);
+                const invNum = res?.data?.invoice?.invoice_number;
+                toast.success(
+                    invNum ? `${invNum} created successfully.` : "New invoice created successfully.",
+                    "Invoice created"
+                );
+                navigate("/invoices");
+            }
         } catch (error) {
-            setError(
+            const msg =
                 error.message ||
-                (isEditMode
-                    ? "Failed to update invoice"
-                    : "Failed to create invoice")
-            );
+                (isEditMode ? "Failed to update invoice" : "Failed to create invoice");
+            setError(msg);
+            toast.error(msg, isEditMode ? "Update failed" : "Create failed");
         } finally {
             setSaving(false);
         }
     };
 
-    const inputClass =
-        "w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:bg-white focus:ring-4 focus:ring-yellow-light";
-
-    const labelClass =
-        "mb-2 block text-sm font-semibold text-ink";
-
-    const smallInputClass =
-        "w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-yellow-dark focus:ring-4 focus:ring-yellow-light";
-
     if (loading) {
-        return <Loader fullScreen />;
+        return (
+            <div className="space-y-4">
+                <div className="vouchr-card h-36 animate-pulse" />
+                <div className="vouchr-card h-64 animate-pulse" />
+            </div>
+        );
     }
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="w-full space-y-5 vouchr-fade-up">
             {/* Header */}
-            <div className="flex items-start gap-3 sm:items-center">
+            <div className="flex items-center gap-3.5">
                 <button
                     type="button"
-                    onClick={() => navigate("/invoices")}
-                    aria-label="Back to invoices"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-muted shadow-sm transition hover:border-border-dark hover:bg-cream hover:text-ink"
+                    onClick={() => navigate(isEditMode ? `/invoices/${id}` : "/invoices")}
+                    className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/80 text-muted shadow-xs ring-1 ring-ink/[0.06] transition hover:bg-white hover:text-ink cursor-pointer"
                 >
-                    <ArrowLeft size={19} />
+                    <ArrowLeft size={18} />
                 </button>
-
                 <div>
-                    <p className="mb-0.5 text-xs font-bold uppercase tracking-[0.16em] text-yellow-dark">
-                        Billing
-                    </p>
-
-                    <h1 className="text-2xl font-bold tracking-tight text-ink">
-                        {isEditMode
-                            ? "Edit Invoice"
-                            : "Create Invoice"}
-                    </h1>
-
-                    <p className="mt-1 text-sm text-muted">
-                        {isEditMode
-                            ? "Update an invoice for your customer."
-                            : "Create a new invoice for your customer."}
+                    <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                        {isEditMode ? "Edit Invoice" : "Create Invoice"}
+                    </h2>
+                    <p className="text-xs text-muted">
+                        {isEditMode ? "Update invoice details, line items, and terms." : "Build a GST-ready invoice for your customer."}
                     </p>
                 </div>
             </div>
 
-            {/* Error */}
-            {error && (
-                <div className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm leading-5 text-danger">
-                    {error}
-                </div>
-            )}
-
-            <form
-                onSubmit={handleSubmit}
-                className="space-y-6"
-            >
-                {/* Invoice Details */}
-                <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-                    <div className="h-1 bg-gradient-to-r from-yellow-dark via-yellow to-yellow-light" />
-
-                    <div className="p-5 sm:p-6">
-                        <div className="mb-6 flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-light text-ink">
-                                <FileText size={19} />
-                            </div>
-
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {/* Left Column */}
+                <div className="space-y-5 lg:col-span-8">
+                    <div className="vouchr-card p-5 sm:p-6">
+                        <h3 className="text-sm font-bold text-ink">Invoice Details</h3>
+                        <div className="mt-4 grid gap-4 md:grid-cols-3">
                             <div>
-                                <h2 className="text-lg font-bold text-ink">
-                                    Invoice Details
-                                </h2>
-
-                                <p className="mt-1 text-sm text-muted">
-                                    Choose the customer and invoice
-                                    dates.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="grid gap-5 md:grid-cols-3">
-                            <div>
-                                <label
-                                    htmlFor="invoice-customer"
-                                    className={labelClass}
-                                >
-                                    Customer
+                                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    Customer *
                                 </label>
-
                                 <select
-                                    id="invoice-customer"
                                     value={customerId}
-                                    onChange={(event) =>
-                                        setCustomerId(
-                                            event.target.value
-                                        )
-                                    }
-                                    className={inputClass}
+                                    onChange={(event) => setCustomerId(event.target.value)}
+                                    className="vouchr-input"
                                 >
-                                    <option value="">
-                                        Select customer
-                                    </option>
-
+                                    <option value="">Select customer</option>
                                     {customers.map((customer) => (
-                                        <option
-                                            key={customer.id}
-                                            value={customer.id}
-                                        >
+                                        <option key={customer.id} value={customer.id}>
                                             {customer.name}
-                                            {customer.company_name
-                                                ? ` - ${customer.company_name}`
-                                                : ""}
+                                            {customer.company_name ? ` — ${customer.company_name}` : ""}
                                         </option>
                                     ))}
                                 </select>
                             </div>
 
                             <div>
-                                <label
-                                    htmlFor="invoice-issue-date"
-                                    className={labelClass}
-                                >
-                                    Issue Date
+                                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    Issue Date *
                                 </label>
-
                                 <input
-                                    id="invoice-issue-date"
                                     type="date"
                                     value={issueDate}
-                                    onChange={(event) =>
-                                        setIssueDate(
-                                            event.target.value
-                                        )
-                                    }
-                                    className={inputClass}
+                                    onChange={(event) => setIssueDate(event.target.value)}
+                                    className="vouchr-input"
                                 />
                             </div>
 
                             <div>
-                                <label
-                                    htmlFor="invoice-due-date"
-                                    className={labelClass}
-                                >
+                                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
                                     Due Date
                                 </label>
-
                                 <input
-                                    id="invoice-due-date"
                                     type="date"
                                     value={dueDate}
-                                    onChange={(event) =>
-                                        setDueDate(
-                                            event.target.value
-                                        )
-                                    }
-                                    className={inputClass}
+                                    onChange={(event) => setDueDate(event.target.value)}
+                                    className="vouchr-input"
                                 />
                             </div>
                         </div>
                     </div>
-                </section>
 
-                {/* Items */}
-                <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-                    <div className="p-5 sm:p-6">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    {/* Line Items */}
+                    <div className="vouchr-card p-5 sm:p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h2 className="text-lg font-bold text-ink">
-                                    Invoice Items
-                                </h2>
-
-                                <p className="mt-1 text-sm text-muted">
-                                    Add products or custom invoice
-                                    items.
-                                </p>
+                                <h3 className="text-sm font-bold text-ink">Line Items</h3>
+                                <p className="text-[11px] text-muted">Pick from your catalog or add a custom item.</p>
                             </div>
-
                             <button
                                 type="button"
                                 onClick={addItem}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-dark"
+                                className="vouchr-btn-secondary py-1.5 px-3.5 text-xs"
                             >
-                                <Plus
-                                    size={17}
-                                    className="text-yellow"
-                                />
-                                Add Item
+                                <Plus size={14} /> Add item
                             </button>
                         </div>
 
-                        <div className="mt-6 space-y-4">
+                        <div className="mt-5 space-y-3.5">
                             {items.map((item, index) => (
                                 <div
                                     key={index}
-                                    className="rounded-2xl border border-border bg-cream p-4 sm:p-5"
+                                    className="rounded-2xl border border-ink/[0.06] bg-[#faf8fc]/90 p-4"
                                 >
-                                    <div className="mb-4 flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-yellow-light text-xs font-bold text-ink">
-                                                {index + 1}
-                                            </span>
-
-                                            <span className="text-sm font-semibold text-ink">
-                                                Item {index + 1}
-                                            </span>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                removeItem(index)
-                                            }
-                                            disabled={
-                                                items.length === 1
-                                            }
-                                            title="Remove item"
-                                            className="rounded-lg border border-danger/20 p-2 text-danger transition hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-30"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    </div>
-
-                                    <div className="grid gap-4 lg:grid-cols-[1.1fr_1.5fr_0.7fr_1fr_0.7fr]">
-                                        <div>
-                                            <label
-                                                htmlFor={`product-${index}`}
-                                                className="mb-2 block text-xs font-semibold text-muted"
-                                            >
+                                    <div className="grid gap-3 md:grid-cols-12">
+                                        <div className="md:col-span-4">
+                                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-subtle">
                                                 Product
                                             </label>
-
                                             <select
-                                                id={`product-${index}`}
-                                                value={
-                                                    item.product_id
-                                                }
-                                                onChange={(event) =>
-                                                    handleProductChange(
-                                                        index,
-                                                        event.target
-                                                            .value
-                                                    )
-                                                }
-                                                className={smallInputClass}
+                                                value={item.product_id}
+                                                onChange={(e) => handleProductChange(index, e.target.value)}
+                                                className="vouchr-input py-2 text-xs"
                                             >
-                                                <option value="">
-                                                    Custom item
-                                                </option>
-
-                                                {products.map(
-                                                    (product) => (
-                                                        <option
-                                                            key={
-                                                                product.id
-                                                            }
-                                                            value={
-                                                                product.id
-                                                            }
-                                                        >
-                                                            {
-                                                                product.name
-                                                            }
-                                                        </option>
-                                                    )
-                                                )}
+                                                <option value="">Custom item</option>
+                                                {products.map((product) => (
+                                                    <option key={product.id} value={product.id}>
+                                                        {product.name}
+                                                    </option>
+                                                ))}
                                             </select>
                                         </div>
 
-                                        <div>
-                                            <label
-                                                htmlFor={`description-${index}`}
-                                                className="mb-2 block text-xs font-semibold text-muted"
-                                            >
+                                        <div className="md:col-span-8">
+                                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-subtle">
                                                 Description
                                             </label>
-
                                             <input
-                                                id={`description-${index}`}
                                                 type="text"
-                                                value={
-                                                    item.description
-                                                }
-                                                onChange={(event) =>
-                                                    updateItem(
-                                                        index,
-                                                        "description",
-                                                        event.target
-                                                            .value
-                                                    )
-                                                }
+                                                value={item.description}
+                                                onChange={(e) => updateItem(index, "description", e.target.value)}
                                                 placeholder="Item description"
-                                                className={smallInputClass}
+                                                className="vouchr-input py-2 text-xs"
                                             />
                                         </div>
 
-                                        <div>
-                                            <label
-                                                htmlFor={`quantity-${index}`}
-                                                className="mb-2 block text-xs font-semibold text-muted"
-                                            >
-                                                Quantity
+                                        <div className="md:col-span-3">
+                                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-subtle">
+                                                Qty
                                             </label>
-
                                             <input
-                                                id={`quantity-${index}`}
                                                 type="number"
                                                 min="0.01"
                                                 step="0.01"
-                                                value={
-                                                    item.quantity
-                                                }
-                                                onChange={(event) =>
-                                                    updateItem(
-                                                        index,
-                                                        "quantity",
-                                                        event.target
-                                                            .value
-                                                    )
-                                                }
-                                                className={smallInputClass}
+                                                value={item.quantity}
+                                                onChange={(e) => updateItem(index, "quantity", e.target.value)}
+                                                className="vouchr-input py-2 text-xs tabular-nums"
                                             />
                                         </div>
 
-                                        <div>
-                                            <label
-                                                htmlFor={`price-${index}`}
-                                                className="mb-2 block text-xs font-semibold text-muted"
-                                            >
+                                        <div className="md:col-span-4">
+                                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-subtle">
                                                 Unit Price
                                             </label>
-
                                             <input
-                                                id={`price-${index}`}
                                                 type="number"
                                                 min="0"
                                                 step="0.01"
-                                                value={
-                                                    item.unit_price
-                                                }
-                                                onChange={(event) =>
-                                                    updateItem(
-                                                        index,
-                                                        "unit_price",
-                                                        event.target
-                                                            .value
-                                                    )
-                                                }
-                                                className={smallInputClass}
+                                                value={item.unit_price}
+                                                onChange={(e) => updateItem(index, "unit_price", e.target.value)}
+                                                className="vouchr-input py-2 text-xs tabular-nums"
                                             />
                                         </div>
 
-                                        <div>
-                                            <label
-                                                htmlFor={`tax-${index}`}
-                                                className="mb-2 block text-xs font-semibold text-muted"
-                                            >
+                                        <div className="md:col-span-3">
+                                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-subtle">
                                                 Tax %
                                             </label>
-
                                             <input
-                                                id={`tax-${index}`}
                                                 type="number"
                                                 min="0"
                                                 max="100"
                                                 step="0.01"
-                                                value={
-                                                    item.tax_rate
-                                                }
-                                                onChange={(event) =>
-                                                    updateItem(
-                                                        index,
-                                                        "tax_rate",
-                                                        event.target
-                                                            .value
-                                                    )
-                                                }
-                                                className={smallInputClass}
+                                                value={item.tax_rate}
+                                                onChange={(e) => updateItem(index, "tax_rate", e.target.value)}
+                                                className="vouchr-input py-2 text-xs tabular-nums"
                                             />
+                                        </div>
+
+                                        <div className="flex items-end justify-end md:col-span-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => removeItem(index)}
+                                                disabled={items.length === 1}
+                                                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#c81e45] transition hover:bg-[#fdecef] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+                                                title="Remove item"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
                                         </div>
                                     </div>
 
-                                    <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-                                        <span className="text-xs font-medium uppercase tracking-wide text-muted">
-                                            Item Total
-                                        </span>
-
-                                        <span className="text-sm font-bold text-ink">
-                                            {formatCurrency(
-                                                getItemSubtotal(
-                                                    item
-                                                ) +
-                                                getItemTax(
-                                                    item
-                                                )
-                                            )}
+                                    <div className="mt-3 flex items-center justify-end gap-2 border-t border-ink/[0.04] pt-2.5 text-xs">
+                                        <span className="text-muted">Line total:</span>
+                                        <span className="font-bold text-ink tabular-nums">
+                                            {formatCurrency(getItemSubtotal(item) + getItemTax(item), currency)}
                                         </span>
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-                </section>
 
-                {/* Additional Information + Summary */}
-                <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
-                    {/* Additional Information */}
-                    <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-                        <div className="p-5 sm:p-6">
-                            <h2 className="text-lg font-bold text-ink">
-                                Additional Information
-                            </h2>
-
-                            <p className="mt-1 text-sm text-muted">
-                                Add optional notes and payment terms.
-                            </p>
-
-                            <div className="mt-6 space-y-5">
-                                <div>
-                                    <label
-                                        htmlFor="invoice-notes"
-                                        className={labelClass}
-                                    >
-                                        Notes
-                                    </label>
-
-                                    <textarea
-                                        id="invoice-notes"
-                                        rows="5"
-                                        value={notes}
-                                        onChange={(event) =>
-                                            setNotes(
-                                                event.target.value
-                                            )
-                                        }
-                                        placeholder="Add a note for your customer..."
-                                        className={`${inputClass} resize-none`}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="invoice-terms"
-                                        className={labelClass}
-                                    >
-                                        Terms & Conditions
-                                    </label>
-
-                                    <textarea
-                                        id="invoice-terms"
-                                        rows="5"
-                                        value={terms}
-                                        onChange={(event) =>
-                                            setTerms(
-                                                event.target.value
-                                            )
-                                        }
-                                        placeholder="Payment terms, conditions..."
-                                        className={`${inputClass} resize-none`}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Summary */}
-                    <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-                        <div className="h-1 bg-yellow" />
-
-                        <div className="p-5 sm:p-6">
+                    {/* Additional Notes */}
+                    <div className="vouchr-card p-5 sm:p-6">
+                        <h3 className="text-sm font-bold text-ink">Additional Information</h3>
+                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-yellow-dark">
-                                    Invoice Summary
-                                </p>
-
-                                <h2 className="mt-1 text-lg font-bold text-ink">
-                                    Total Amount
-                                </h2>
+                                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    Notes
+                                </label>
+                                <textarea
+                                    rows="4"
+                                    value={notes}
+                                    onChange={(e) => setNotes(e.target.value)}
+                                    placeholder="Thank you for your business..."
+                                    className="vouchr-input resize-none"
+                                />
                             </div>
+                            <div>
+                                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    Terms & Conditions
+                                </label>
+                                <textarea
+                                    rows="4"
+                                    value={terms}
+                                    onChange={(e) => setTerms(e.target.value)}
+                                    placeholder="Payment due within 15 days..."
+                                    className="vouchr-input resize-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                            <div className="mt-6 rounded-2xl bg-cream p-5">
-                                <div className="space-y-4">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-muted">
-                                            Subtotal
-                                        </span>
+                {/* Right Sticky Summary */}
+                <div className="lg:col-span-4">
+                    <div className="vouchr-card vouchr-tint-peach sticky top-5 p-5 sm:p-6">
+                        <h3 className="text-sm font-bold text-ink">Invoice Summary</h3>
+                        <p className="text-[11px] text-muted">Live calculation across {items.length} item{items.length !== 1 ? "s" : ""}</p>
 
-                                        <span className="font-medium text-ink">
-                                            {formatCurrency(
-                                                subtotal
-                                            )}
-                                        </span>
-                                    </div>
-
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-muted">
-                                            Tax
-                                        </span>
-
-                                        <span className="font-medium text-ink">
-                                            {formatCurrency(
-                                                taxAmount
-                                            )}
-                                        </span>
-                                    </div>
-
-                                    <div className="border-t border-border pt-4">
-                                        <div className="flex items-end justify-between gap-4">
-                                            <span className="text-base font-semibold text-ink">
-                                                Total
-                                            </span>
-
-                                            <span className="text-2xl font-bold tracking-tight text-ink">
-                                                {formatCurrency(
-                                                    totalAmount
-                                                )}
-                                            </span>
-                                        </div>
-                                    </div>
+                        <div className="mt-5 space-y-3 text-sm">
+                            <div className="flex justify-between">
+                                <span className="text-muted">Subtotal</span>
+                                <span className="font-semibold text-ink tabular-nums">{formatCurrency(subtotal, currency)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-muted">Tax</span>
+                                <span className="font-semibold text-ink tabular-nums">{formatCurrency(taxAmount, currency)}</span>
+                            </div>
+                            <div className="border-t border-ink/[0.08] pt-4">
+                                <div className="flex items-baseline justify-between">
+                                    <span className="text-sm font-bold text-ink">Total due</span>
+                                    <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">
+                                        {formatCurrency(totalAmount, currency)}
+                                    </span>
                                 </div>
                             </div>
-
-                            <button
-                                type="submit"
-                                disabled={saving}
-                                className="mt-5 w-full rounded-xl bg-ink px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-dark disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {saving
-                                    ? isEditMode
-                                        ? "Updating Invoice..."
-                                        : "Creating Invoice..."
-                                    : isEditMode
-                                        ? "Update Invoice"
-                                        : "Create Invoice"}
-                            </button>
-
-                            <p className="mt-3 text-center text-xs leading-5 text-muted">
-                                Review the invoice details before
-                                submitting.
-                            </p>
                         </div>
-                    </section>
+
+                        <button
+                            type="submit"
+                            disabled={saving}
+                            className="vouchr-btn-primary mt-6 w-full py-3"
+                        >
+                            {saving
+                                ? isEditMode ? "Updating Invoice..." : "Creating Invoice..."
+                                : isEditMode ? "Update Invoice" : "Create Invoice"}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => navigate(isEditMode ? `/invoices/${id}` : "/invoices")}
+                            className="vouchr-btn-secondary mt-2.5 w-full py-2.5 text-xs"
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>

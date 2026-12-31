@@ -15,55 +15,58 @@ import CreateInvoice from "./pages/invoices/CreateInvoice";
 import InvoiceDetail from "./pages/invoices/InvoiceDetail";
 import Settings from "./pages/Settings";
 import PayPalCallback from "./pages/PayPalCallback";
+import { ToastProvider } from "./components/ToastContext";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-        {/* Business Setup */}
-        <Route
-          path="/business-setup"
-          element={
-            <ProtectedRoute>
-              <BusinessSetup />
-            </ProtectedRoute>
-          }
-        />
+          {/* Business Setup */}
+          <Route
+            path="/business-setup"
+            element={
+              <ProtectedRoute>
+                <BusinessSetup />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/settings/paypal/callback"
-          element={
-            <ProtectedRoute>
-              <PayPalCallback />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/settings/paypal/callback"
+            element={
+              <ProtectedRoute>
+                <PayPalCallback />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Application */}
-        <Route
-          element={
-            <ProtectedRoute>
-              <BusinessSetupGuard>
-                <DashboardLayout />
-              </BusinessSetupGuard>
-            </ProtectedRoute>
-          }
-        >
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/customers" element={<Customers />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/invoices" element={<Invoices />} />
-          <Route path="/invoices/create" element={<CreateInvoice />} />
-          <Route path="/invoices/:id/edit" element={<CreateInvoice />} />
-          <Route path="/invoices/:id" element={<InvoiceDetail />} />
-          <Route path="/settings" element={<Settings />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          {/* Application */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <BusinessSetupGuard>
+                  <DashboardLayout />
+                </BusinessSetupGuard>
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/customers" element={<Customers />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/invoices" element={<Invoices />} />
+            <Route path="/invoices/create" element={<CreateInvoice />} />
+            <Route path="/invoices/:id/edit" element={<CreateInvoice />} />
+            <Route path="/invoices/:id" element={<InvoiceDetail />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 
