@@ -13,6 +13,10 @@ const {
     verifyCheckoutSignature,
 } = require("../services/razorpay.service");
 const { sendEmail } = require("../services/email.service");
+const {
+    buildPaymentReceiptEmailHtml,
+    buildPaymentReceiptEmailText,
+} = require("../utils/emailTemplates");
 
 const sendReceiptEmailSafe = async ({ invoice, business, customer, payment }) => {
     try {
@@ -21,20 +25,8 @@ const sendReceiptEmailSafe = async ({ invoice, business, customer, payment }) =>
         await sendEmail({
             to: customer.email,
             subject: `Payment received for ${invoice.invoice_number} — ${business.business_name}`,
-            html: `
-                <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #14151a;">
-                    <h2>Payment Receipt — ${invoice.invoice_number}</h2>
-                    <p>Hello ${customer.name},</p>
-                    <p>We received your payment for <strong>${business.business_name}</strong>.</p>
-                    <p>
-                        <strong>Amount Paid:</strong> ${payment.currency} ${Number(payment.amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}<br/>
-                        <strong>Transaction ID:</strong> ${payment.transaction_id}<br/>
-                        <strong>Method:</strong> ${(payment.method || "online").toUpperCase()}<br/>
-                        <strong>Status:</strong> Paid
-                    </p>
-                    <p>Thank you for your business!</p>
-                </div>
-            `,
+            html: buildPaymentReceiptEmailHtml({ invoice, business, customer, payment }),
+            text: buildPaymentReceiptEmailText({ invoice, business, customer, payment }),
         });
     } catch (err) {
         console.error("Receipt email failed (non-fatal):", err.message);

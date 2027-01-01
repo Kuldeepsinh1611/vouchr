@@ -249,3 +249,24 @@ export const verifyPublicRazorpayPayment = (token, payload) => {
         body: JSON.stringify(payload),
     });
 };
+
+export const sendAssistantMessage = ({ message, history = [], currentPath = "/" }) => {
+    return apiRequest("/assistant/chat", {
+        method: "POST",
+        body: JSON.stringify({ message, history, currentPath }),
+    });
+};
+
+export const confirmAssistantAction = (actionId) => {
+    return apiRequest("/assistant/confirm", {
+        method: "POST",
+        body: JSON.stringify({ actionId }),
+    });
+};
+
+export const cancelAssistantAction = (actionId) => {
+    return apiRequest("/assistant/cancel", {
+        method: "POST",
+        body: JSON.stringify({ actionId }),
+    });
+};

@@ -80,6 +80,13 @@ function Dashboard() {
 
     useEffect(() => {
         loadAll();
+
+        const onDataChanged = (e) => {
+            const entity = e?.detail?.entity;
+            if (!entity || ["dashboard", "invoices", "customers"].includes(entity)) loadAll();
+        };
+        window.addEventListener("vouchr:data-changed", onDataChanged);
+        return () => window.removeEventListener("vouchr:data-changed", onDataChanged);
     }, [loadAll]);
 
     const metrics = useMemo(() => {
@@ -449,8 +456,8 @@ function Dashboard() {
                                     type="button"
                                     onClick={() => setChartRange(r)}
                                     className={`rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${chartRange === r
-                                            ? "bg-white text-ink shadow-xs"
-                                            : "text-muted hover:text-ink"
+                                        ? "bg-white text-ink shadow-xs"
+                                        : "text-muted hover:text-ink"
                                         }`}
                                 >
                                     {r.toUpperCase()}

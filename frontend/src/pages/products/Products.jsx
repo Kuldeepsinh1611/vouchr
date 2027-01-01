@@ -68,6 +68,13 @@ function Products() {
 
     useEffect(() => {
         loadProducts();
+
+        const onDataChanged = (e) => {
+            const entity = e?.detail?.entity;
+            if (!entity || entity === "products") loadProducts();
+        };
+        window.addEventListener("vouchr:data-changed", onDataChanged);
+        return () => window.removeEventListener("vouchr:data-changed", onDataChanged);
     }, []);
 
     const handleChange = (event) => {

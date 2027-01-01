@@ -83,6 +83,13 @@ function Customers() {
 
     useEffect(() => {
         loadData();
+
+        const onDataChanged = (e) => {
+            const entity = e?.detail?.entity;
+            if (!entity || ["customers", "invoices"].includes(entity)) loadData();
+        };
+        window.addEventListener("vouchr:data-changed", onDataChanged);
+        return () => window.removeEventListener("vouchr:data-changed", onDataChanged);
     }, []);
 
     const handleChange = (event) => {

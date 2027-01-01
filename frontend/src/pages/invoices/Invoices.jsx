@@ -47,6 +47,13 @@ function Invoices() {
             }
         };
         loadInvoices();
+
+        const onDataChanged = (e) => {
+            const entity = e?.detail?.entity;
+            if (!entity || entity === "invoices") loadInvoices();
+        };
+        window.addEventListener("vouchr:data-changed", onDataChanged);
+        return () => window.removeEventListener("vouchr:data-changed", onDataChanged);
     }, []);
 
     const summary = useMemo(() => {
@@ -265,8 +272,8 @@ function Invoices() {
                                     type="button"
                                     onClick={() => handleFilterChange(tab)}
                                     className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${active
-                                            ? "bg-ink text-white shadow-sm"
-                                            : "bg-[#f4f2f7] text-muted hover:bg-[#eae6f2] hover:text-ink"
+                                        ? "bg-ink text-white shadow-sm"
+                                        : "bg-[#f4f2f7] text-muted hover:bg-[#eae6f2] hover:text-ink"
                                         }`}
                                 >
                                     {tab} <span className={active ? "text-white/70" : "text-subtle"}>{count}</span>

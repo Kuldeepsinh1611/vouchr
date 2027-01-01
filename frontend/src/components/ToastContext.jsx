@@ -182,7 +182,7 @@ export function ToastProvider({ children }) {
                 createPortal(
                     <div
                         aria-label="Notifications"
-                        className="no-print pointer-events-none fixed bottom-5 right-5 z-[140] flex w-[calc(100vw-2.5rem)] max-w-[340px] flex-col gap-2.5"
+                        className="no-print pointer-events-none fixed bottom-24 right-5 z-[150] flex w-[calc(100vw-2.5rem)] max-w-[340px] flex-col gap-2.5"
                     >
                         {toasts.map((t) => (
                             <ToastItem key={t.id} toast={t} onRemove={removeToast} />

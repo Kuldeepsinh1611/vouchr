@@ -12,7 +12,7 @@ const PayPalCallback = () => {
 
     useEffect(() => {
         const params = Object.fromEntries(searchParams.entries());
-        console.log("PayPal callback params:", params);
+        // console.log("PayPal callback params:", params);
 
         setMessage(
             "PayPal returned successfully. You can now head back to Settings to check your payment status."

@@ -14,6 +14,7 @@ const sendEmail = async ({
     to,
     subject,
     html,
+    text,
     attachments = [],
 }) => {
     const mailOptions = {
@@ -21,6 +22,7 @@ const sendEmail = async ({
         to,
         subject,
         html,
+        ...(text ? { text } : {}),
         attachments,
     };
 

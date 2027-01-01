@@ -11,6 +11,11 @@ const fs = require("fs");
 const path = require("path");
 
 const { generateInvoicePdf } = require("../utils/invoicePdf");
+const {
+    buildInvoiceEmailHtml,
+    buildInvoiceEmailText,
+} = require("../utils/emailTemplates");
+
 const { sendEmail } = require("../services/email.service");
 const { generatePublicToken } = require("../utils/crypto");
 
@@ -840,56 +845,18 @@ const sendInvoiceEmail = async (req, res) => {
         await sendEmail({
             to: invoice.customer.email,
             subject: `Invoice ${invoice.invoice_number} from ${business.business_name}`,
-            html: `
-                <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #14151a;">
-                    <h2>Invoice ${invoice.invoice_number}</h2>
-
-                    <p>Hello ${invoice.customer.name},</p>
-
-                    <p>
-                        Please find your invoice from
-                        <strong>${business.business_name}</strong>
-                        attached to this email.
-                    </p>
-
-                    <p>
-                        <strong>Invoice:</strong> ${invoice.invoice_number}<br>
-                        <strong>Total:</strong> ₹${Number(invoice.total_amount).toLocaleString("en-IN", {
-                minimumFractionDigits: 2,
-            })}
-                    </p>
-
-                    ${invoice.due_date
-                    ? `
-                                <p>
-                                    <strong>Due Date:</strong>
-                                    ${invoice.due_date}
-                                </p>
-                            `
-                    : ""
-                }
-
-                    ${invoice.status !== "paid" && invoice.status !== "cancelled"
-                    ? `
-                                <p style="margin: 24px 0;">
-                                    <a href="${paymentUrl}" style="display: inline-block; padding: 12px 24px; border-radius: 999px; background: #14151a; color: #ffffff; text-decoration: none; font-weight: 600;">
-                                        View &amp; Pay Invoice →
-                                    </a>
-                                </p>
-                            `
-                    : ""
-                }
-
-                    <p>
-                        Thank you for your business.
-                    </p>
-
-                    <p>
-                        Regards,<br>
-                        <strong>${business.business_name}</strong>
-                    </p>
-                </div>
-            `,
+            html: buildInvoiceEmailHtml({
+                invoice,
+                business,
+                customer: invoice.customer,
+                paymentUrl,
+            }),
+            text: buildInvoiceEmailText({
+                invoice,
+                business,
+                customer: invoice.customer,
+                paymentUrl,
+            }),
             attachments: [
                 {
                     filename: `${invoice.invoice_number}.pdf`,

@@ -53,6 +53,13 @@ function InvoiceDetail() {
             }
         };
         loadInvoice();
+
+        const onDataChanged = (e) => {
+            const entity = e?.detail?.entity;
+            if (!entity || entity === "invoices") loadInvoice();
+        };
+        window.addEventListener("vouchr:data-changed", onDataChanged);
+        return () => window.removeEventListener("vouchr:data-changed", onDataChanged);
     }, [id]);
 
     const handleStatusChange = async (event) => {

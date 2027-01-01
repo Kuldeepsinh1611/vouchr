@@ -5,8 +5,6 @@ const jwt = require("jsonwebtoken");
 const register = async (req, res) => {
     try {
 
-        console.log(JSON.stringify(req.body, null, 2));
-
         const { name, email, password } = req.body;
 
         // Basic validation

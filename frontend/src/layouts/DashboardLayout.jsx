@@ -16,6 +16,7 @@ import { getCurrentUser, logout } from "../utils/auth";
 import { getMyBusiness } from "../services/api";
 import { useToast } from "../components/ToastContext";
 import { getAvatarTone, getDaysLeftInQuarter, getGreeting, getInitials } from "../utils/format";
+import VoiceAssistant from "../components/VoiceAssistant";
 
 const NAV_ITEMS = [
     { label: "Overview", path: "/", icon: LayoutDashboard },
@@ -284,6 +285,8 @@ function DashboardLayout() {
                     </main>
                 </div>
             </div>
+
+            <VoiceAssistant />
         </div>
     );
 }
