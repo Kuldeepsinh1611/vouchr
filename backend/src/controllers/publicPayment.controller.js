@@ -20,7 +20,11 @@ const {
 
 const sendReceiptEmailSafe = async ({ invoice, business, customer, payment }) => {
     try {
-        if (!customer?.email || !process.env.SMTP_HOST) return;
+        const hasEmailProvider = Boolean(
+            (process.env.BREVO_API_KEY && process.env.BREVO_API_KEY.trim()) ||
+            process.env.SMTP_HOST
+        );
+        if (!customer?.email || !hasEmailProvider) return;
 
         await sendEmail({
             to: customer.email,
